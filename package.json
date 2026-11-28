@@ -1,6 +1,6 @@
 {
   "name": "golf-web",
-  "version": "3.24.0",
+  "version": "3.24.1",
   "scripts": {
     "ng": "ng",
     "start": "ng serve",
@@ -23,6 +23,8 @@
     "@angular/material": "^22.3.0",
     "@angular/platform-browser": "^22.3.0",
     "@angular/router": "^22.3.0",
+    "@fontsource/inter": "^5.3.0",
+    "@fontsource/outfit": "^5.3.0",
     "@fortawesome/angular-fontawesome": "^5.1.0",
     "@fortawesome/fontawesome-svg-core": "^7.3.1",
     "@fortawesome/free-solid-svg-icons": "^7.3.1",
@@ -32,7 +34,6 @@
     "bootstrap": "^5.3.9",
     "chart.js": "^4.6.2",
     "cypress": "^16.4.0",
-    "jquery": "^4.1.0",
     "net": "^1.0.2",
     "ng-recaptcha": "^13.2.1",
     "ng2-charts": "^11.0.0",

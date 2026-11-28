@@ -80,9 +80,13 @@ Apply the new version only to the files for the chosen target(s):
    ```
 
 2. **`src/app/navigation/navigation.component.html`** — replace the navbar
-   brand text (keep the `DGNG v` prefix):
+   brand text (keep the `DGNG v` prefix; the text sits on its own line inside
+   the `navbar-brand` anchor, after the inline flag `<svg>`):
    ```html
-   <a class="navbar-brand" href="#">DGNG vX.Y.Z</a>
+   <a class="navbar-brand" href="#">
+     <svg class="golf-brand-flag" ...>...</svg>
+     DGNG vX.Y.Z
+   </a>
    ```
 
 **If Backend or Both:**

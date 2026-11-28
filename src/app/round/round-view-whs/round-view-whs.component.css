@@ -1,27 +1,4 @@
-.birdie {
-  background-color: red;
-  color: black;
-}
-
-.eagle {
-  background-color: yellow;
-  color: black;
-}
-
-.boggey {
-  background-color: cornflowerblue;
-  color: black;
-}
-
-.doubleBoggey {
-  background-color: blue;
-  color: white;
-}
-
-.par {
-  background-color: white;
-  color: black;
-}
+/* Score cell marks (.birdie/.eagle/.boggey/.doubleBoggey/.par) are defined globally in src/style.scss. */
 
 .w-5 {
   width: 4%;
