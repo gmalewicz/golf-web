@@ -278,6 +278,16 @@
           }
         </tbody>
       </table>
+    </div>
+    <div>
+      @if (viewTypeSgn() === ViewType.PLAYER || viewTypeSgn() === ViewType.COURSE) {
+        <div class="golf-score-legend mb-3" aria-hidden="true">
+          <span class="legend-eagle"><i></i>Eagle</span>
+          <span class="legend-birdie"><i></i>Birdie</span>
+          <span class="legend-bogey"><i></i>Bogey</span>
+          <span class="legend-double"><i></i>Double+</span>
+        </div>
+      }
       @if (viewTypeSgn() === ViewType.FBSP) {
         <div>
           <h3 [style.font-weight]="finalizedSgn() ? 'bold' : 'normal'">

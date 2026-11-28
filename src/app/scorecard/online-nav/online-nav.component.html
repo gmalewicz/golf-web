@@ -25,7 +25,7 @@
     </button>
   </div>
   <div  class="col-auto">
-    <button type="button" style="width: 6rem;" class="btn-lg btn btn-success fw-bolder" (click)="addScore()" [disabled]="isActiveSgn() ? (inProgressSgn() ? true : false) : true">
+    <button type="button" style="min-width: 6rem;" class="btn-lg btn btn-success fw-bolder" (click)="addScore()" [disabled]="isActiveSgn() ? (inProgressSgn() ? true : false) : true">
       @if (isActiveSgn() && !inProgressSgn()) {
         <span i18n="@@onlnNav-save">
         Save

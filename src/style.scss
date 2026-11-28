@@ -1,76 +1,659 @@
 @use '@angular/material' as mat;
 
-// always include only once per project
-@include mat.all-component-typographies();
-@include mat.elevation-classes();
-@include mat.app-background();
+// =============================================================================
+// "Fairway" design system
+// -----------------------------------------------------------------------------
+// 1. Design tokens (CSS custom properties, light + dark)
+// 2. Bootstrap variable mapping
+// 3. Angular Material M3 theme
+// 4. Base typography & layout
+// 5. Navbar
+// 6. Tables, cards, tabs, forms
+// 7. Scorecard semantics (golf marks, highlights)
+// 8. Legacy utility classes (kept for backwards compatibility)
+// =============================================================================
 
-$my-palette: (
-  50: #f3e5f5,
-  100: #e1bee7,
-  200: #ce93d8,
-  300: #ba68c8,
-  400: #ab47bc,
-  500: #198754,
-  600: #198754,
-  700: #7b1fa2,
-  800: #6a1b9a,
-  900: #4a148c,
-  A100: #bfe5c7,
-  A200:  #198754,
-  A400: #28a745,
-  A700: #aa00ff,
-  contrast: (
-    50: #f3e5f5,
-  100: #e1bee7,
-  200: #ce93d8,
-  300: #ba68c8,
-  400: #ab47bc,
-  500: white,
-  600: #198754,
-  700: #7b1fa2,
-  800: #6a1b9a,
-  900: #4a148c,
-  A100: #bfe5c7,
-  A200:  #198754,
-  A400: #28a745,
-  A700: #aa00ff
-  )
-);
+// -----------------------------------------------------------------------------
+// 1. Design tokens
+// -----------------------------------------------------------------------------
+:root {
+  // Brand
+  --golf-green-900: #0f4c2f;
+  --golf-green-700: #146c43;
+  --golf-green-600: #1b7a46;
+  --golf-green-500: #22995a;
+  --golf-green-100: #e3f2e8;
+  --golf-green-050: #f1f8f3;
+  --golf-sand: #f5efe3;
+  --golf-sand-200: #e9dcc5;
+  --golf-sky: #dfeef7;
+  --golf-flag: #d7263d;
+  --golf-flag-soft: #fde2e5;
+  --golf-gold: #c9a227;
+  --golf-gold-soft: #fff4d6;
+  --golf-orange: #e07a1f;
+  --golf-orange-soft: #fde2d6;
 
+  // Handicap strokes received per hole (1 / 2 / 3)
+  --golf-hcp-1: #9bd9b0;
+  --golf-hcp-2: #ffd34d;
+  --golf-hcp-3: #ff9a5c;
+  --golf-hcp-text: var(--golf-text);
 
+  // Surfaces & text
+  --golf-bg: var(--golf-sand);
+  --golf-surface: #ffffff;
+  --golf-surface-2: #faf6ee;
+  --golf-border: #e4ddd0;
+  --golf-text: #1f2a24;
+  --golf-text-muted: #6b7a72;
+  --golf-table-stripe: rgb(15 76 47 / 0.035);
+  --golf-table-hover: var(--golf-green-100);
 
-$my-primary: mat.m2-define-palette($my-palette, 500);
-$my-accent: mat.m2-define-palette($my-palette, A700, A100, A400);
+  // Scorecard semantics (classic golf card marks)
+  --score-eagle: var(--golf-gold);
+  --score-birdie: var(--golf-flag);
+  --score-bogey: #3b6fb6;
+  --score-double: #1f2937;
 
-// The "warn" palette is optional and defaults to red if not specified.
-
-$golf-theme: mat.m2-define-light-theme((
- color: (
-   primary: $my-primary,
-   accent: $my-accent
- ),
- typography: mat.m2-define-typography-config(),
- density: -1,
-));
-
-// specify theme class eg: <body class="my-theme"> ... </body>
-.golf-theme {
-
-  // use our theme with angular-material-theme mixin
-  @include mat.all-component-themes($golf-theme);
+  // Shape, depth, type
+  --golf-radius: 12px;
+  --golf-radius-sm: 8px;
+  --golf-shadow-1: 0 1px 2px rgb(15 76 47 / 0.08), 0 4px 12px rgb(15 76 47 / 0.06);
+  --golf-shadow-2: 0 2px 4px rgb(15 76 47 / 0.1), 0 12px 32px rgb(15 76 47 / 0.12);
+  --golf-font-body: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --golf-font-brand: 'Outfit', var(--golf-font-body);
+  --golf-navbar-gradient: linear-gradient(135deg, var(--golf-green-900) 0%, var(--golf-green-600) 100%);
 }
 
-// === Global utility styles (consolidated from styles.css) ===
-/* You can add global styles to this file, and also import other style files */
+[data-bs-theme='dark'] {
+  --golf-green-100: #173d2a;
+  --golf-green-050: #12301f;
+  --golf-flag-soft: #4a1f26;
+  --golf-gold-soft: #3f3418;
+  --golf-orange-soft: #46281a;
 
-html, body { height: 100%; }
-body { margin: 0; font-family: Roboto, "Helvetica Neue", sans-serif; touch-action: pan-x pan-y;}
+  --golf-hcp-1: #43b274;
+  --golf-hcp-2: #e0b61f;
+  --golf-hcp-3: #ee7a35;
+  --golf-hcp-text: #0e1511;
 
+  --golf-bg: #0e1511;
+  --golf-surface: #16201a;
+  --golf-surface-2: #1c2820;
+  --golf-border: #2a3a30;
+  --golf-text: #e7efe9;
+  --golf-text-muted: #9bb0a4;
+  --golf-table-stripe: rgb(255 255 255 / 0.03);
+  --golf-table-hover: #1f3327;
+
+  --score-bogey: #7aa6e6;
+  --score-double: #cfd8e3;
+
+  --golf-shadow-1: 0 1px 2px rgb(0 0 0 / 0.4), 0 4px 12px rgb(0 0 0 / 0.35);
+  --golf-shadow-2: 0 2px 4px rgb(0 0 0 / 0.5), 0 12px 32px rgb(0 0 0 / 0.5);
+  --golf-navbar-gradient: linear-gradient(135deg, #0a3521 0%, #145a36 100%);
+}
+
+// -----------------------------------------------------------------------------
+// 2. Bootstrap variable mapping
+// -----------------------------------------------------------------------------
+:root,
+[data-bs-theme='dark'] {
+  --bs-primary: var(--golf-green-600);
+  --bs-primary-rgb: 27, 122, 70;
+  --bs-success: var(--golf-green-600);
+  --bs-success-rgb: 27, 122, 70;
+  --bs-danger: var(--golf-flag);
+  --bs-danger-rgb: 215, 38, 61;
+  --bs-warning: var(--golf-gold);
+  --bs-warning-rgb: 201, 162, 39;
+
+  --bs-body-bg: var(--golf-bg);
+  --bs-body-color: var(--golf-text);
+  --bs-body-font-family: var(--golf-font-body);
+  --bs-secondary-color: var(--golf-text-muted);
+  --bs-border-color: var(--golf-border);
+  --bs-border-radius: var(--golf-radius-sm);
+  --bs-border-radius-lg: var(--golf-radius);
+
+  --bs-link-color: var(--golf-green-600);
+  --bs-link-color-rgb: 27, 122, 70;
+  --bs-link-hover-color: var(--golf-green-700);
+  --bs-link-hover-color-rgb: 20, 108, 67;
+
+  --bs-heading-color: var(--golf-text);
+}
+
+.btn-success {
+  --bs-btn-bg: var(--golf-green-600);
+  --bs-btn-border-color: var(--golf-green-600);
+  --bs-btn-hover-bg: var(--golf-green-700);
+  --bs-btn-hover-border-color: var(--golf-green-700);
+  --bs-btn-active-bg: var(--golf-green-900);
+  --bs-btn-active-border-color: var(--golf-green-900);
+  --bs-btn-focus-shadow-rgb: 27, 122, 70;
+}
+
+.btn-outline-success {
+  --bs-btn-color: var(--golf-green-600);
+  --bs-btn-border-color: var(--golf-green-600);
+  --bs-btn-hover-bg: var(--golf-green-600);
+  --bs-btn-hover-border-color: var(--golf-green-600);
+  --bs-btn-active-bg: var(--golf-green-700);
+  --bs-btn-active-border-color: var(--golf-green-700);
+  --bs-btn-focus-shadow-rgb: 27, 122, 70;
+}
+
+.btn {
+  font-weight: 500;
+  letter-spacing: 0.01em;
+  transition: background-color 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease, transform 0.1s ease;
+
+  &:active {
+    transform: translateY(1px);
+  }
+}
+
+.text-success {
+  color: var(--golf-green-600) !important;
+}
+
+.bg-success {
+  background-color: var(--golf-green-600) !important;
+}
+
+.spinner-border.text-success {
+  color: var(--golf-green-600) !important;
+}
+
+// -----------------------------------------------------------------------------
+// 3. Angular Material M3 theme
+//    theme-type: color-scheme => follows prefers-color-scheme via light-dark()
+// -----------------------------------------------------------------------------
+html {
+  color-scheme: light dark;
+
+  @include mat.theme((
+    color: (
+      primary: mat.$green-palette,
+      tertiary: mat.$yellow-palette,
+      theme-type: color-scheme,
+    ),
+    typography: (
+      plain-family: var(--golf-font-body),
+      brand-family: var(--golf-font-brand),
+      regular-weight: 400,
+      medium-weight: 500,
+      bold-weight: 700,
+    ),
+    density: -1,
+  ));
+}
+
+// Brand green instead of the generic M3 green for primary surfaces.
+html {
+  --mat-sys-primary: var(--golf-green-600);
+  --mat-sys-on-primary: #ffffff;
+  --mat-sys-primary-container: var(--golf-green-100);
+  --mat-sys-on-primary-container: var(--golf-green-900);
+}
+
+.mat-mdc-dialog-surface {
+  border-radius: var(--golf-radius) !important;
+  box-shadow: var(--golf-shadow-2) !important;
+}
+
+// -----------------------------------------------------------------------------
+// 4. Base typography & layout
+// -----------------------------------------------------------------------------
+html,
+body {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  font-family: var(--golf-font-body);
+  background-color: var(--golf-bg);
+  color: var(--golf-text);
+  touch-action: pan-x pan-y;
+  -webkit-font-smoothing: antialiased;
+}
+
+h1, h2, h3, h4, h5, h6,
+.h1, .h2, .h3, .h4, .h5, .h6 {
+  font-family: var(--golf-font-brand);
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  color: var(--golf-text);
+}
+
+h2, .h2 {
+  position: relative;
+  padding-bottom: 0.4rem;
+  margin-bottom: 1rem;
+
+  // Short accent underline in brand green.
+  &::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    bottom: 0;
+    width: 2.5rem;
+    height: 3px;
+    border-radius: 3px;
+    background: var(--golf-green-600);
+  }
+}
+
+a {
+  text-decoration: none;
+  transition: color 0.15s ease;
+
+  &:hover {
+    text-decoration: underline;
+  }
+}
+
+:focus-visible {
+  outline: 2px solid var(--golf-green-500);
+  outline-offset: 2px;
+}
+
+// -----------------------------------------------------------------------------
+// 5. Navbar
+// -----------------------------------------------------------------------------
+.navbar.golf-navbar {
+  position: sticky;
+  top: 0;
+  z-index: 1030;
+  background: var(--golf-navbar-gradient);
+  box-shadow: var(--golf-shadow-1);
+  padding-top: 0.5rem;
+  padding-bottom: 0.5rem;
+
+  .navbar-brand {
+    font-family: var(--golf-font-brand);
+    font-weight: 700;
+    letter-spacing: 0.02em;
+    color: #fff;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .golf-brand-flag {
+    width: 1.1rem;
+    height: 1.1rem;
+    flex: none;
+  }
+
+  .golf-hcp-pill {
+    font-family: var(--golf-font-body);
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    padding: 0.25rem 0.6rem;
+    border-radius: 999px;
+    background: rgb(255 255 255 / 0.92);
+    color: var(--golf-green-900);
+    text-decoration: none;
+    transition: background-color 0.15s ease;
+
+    &:hover {
+      background: #fff;
+    }
+  }
+
+  .golf-locale-select {
+    width: auto;
+    padding: 0.2rem 1.6rem 0.2rem 0.6rem;
+    font-size: 0.75rem;
+    font-weight: 500;
+    color: #fff;
+    background-color: rgb(255 255 255 / 0.12);
+    background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3e%3cpath fill='none' stroke='%23ffffff' stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='m2 5 6 6 6-6'/%3e%3c/svg%3e");
+    background-size: 12px 9px;
+    background-position: right 0.5rem center;
+    border: 1px solid rgb(255 255 255 / 0.3);
+    border-radius: 999px;
+    cursor: pointer;
+
+    option {
+      color: var(--golf-text);
+      background: var(--golf-surface);
+    }
+
+    &:focus {
+      box-shadow: 0 0 0 0.2rem rgb(255 255 255 / 0.25);
+      border-color: rgb(255 255 255 / 0.6);
+    }
+  }
+
+  .golf-theme-toggle {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2rem;
+    height: 2rem;
+    padding: 0;
+    color: #fff;
+    background: rgb(255 255 255 / 0.12);
+    border: 1px solid rgb(255 255 255 / 0.3);
+    border-radius: 999px;
+    cursor: pointer;
+    transition: background-color 0.15s ease;
+
+    svg {
+      width: 1.05rem;
+      height: 1.05rem;
+    }
+
+    &:hover {
+      background: rgb(255 255 255 / 0.22);
+    }
+
+    &:focus-visible {
+      outline: 2px solid #fff;
+      outline-offset: 2px;
+    }
+  }
+
+  .navbar-toggler {
+    border-color: rgb(255 255 255 / 0.35);
+    border-radius: var(--golf-radius-sm);
+
+    &:focus {
+      box-shadow: 0 0 0 0.2rem rgb(255 255 255 / 0.25);
+    }
+  }
+
+  .navbar-collapse {
+    flex-basis: 100%;
+    margin-top: 0.5rem;
+    border-top: 1px solid rgb(255 255 255 / 0.15);
+    animation: golf-menu-in 0.18s ease-out;
+  }
+
+  .nav-link {
+    color: rgb(255 255 255 / 0.88);
+    font-weight: 500;
+    padding: 0.55rem 0.75rem;
+    border-radius: var(--golf-radius-sm);
+    transition: background-color 0.15s ease, color 0.15s ease;
+
+    &:hover,
+    &:focus-visible {
+      color: #fff;
+      background: rgb(255 255 255 / 0.1);
+      text-decoration: none;
+    }
+  }
+}
+
+@keyframes golf-menu-in {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .navbar.golf-navbar .navbar-collapse {
+    animation: none;
+  }
+}
+
+// -----------------------------------------------------------------------------
+// 6. Tables, cards, tabs, forms
+// -----------------------------------------------------------------------------
+.table {
+  --bs-table-bg: var(--golf-surface);
+  --bs-table-color: var(--golf-text);
+  --bs-table-border-color: var(--golf-border);
+  --bs-table-striped-bg: var(--golf-table-stripe);
+  --bs-table-striped-color: var(--golf-text);
+  --bs-table-hover-bg: var(--golf-table-hover);
+  --bs-table-hover-color: var(--golf-text);
+  font-variant-numeric: tabular-nums;
+  border-radius: var(--golf-radius);
+  overflow: hidden;
+  box-shadow: var(--golf-shadow-1);
+  margin-bottom: 1.25rem;
+
+  > thead th {
+    background: var(--golf-surface-2);
+    color: var(--golf-text-muted);
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    border-bottom: 2px solid var(--golf-border);
+    white-space: nowrap;
+  }
+
+  > tbody th {
+    font-weight: 600;
+  }
+
+  td, th {
+    vertical-align: middle;
+  }
+}
+
+.table-bordered {
+  > :not(caption) > * > * {
+    border-color: var(--golf-border);
+  }
+}
+
+// Scorecards: the hole-number row reads like a real card header.
+#holeStake-tbl > thead th,
+.golf-scorecard > thead th {
+  background: var(--golf-green-900);
+  color: #fff;
+  text-transform: none;
+  letter-spacing: 0.02em;
+  font-size: 0.85rem;
+}
+
+.card {
+  --bs-card-bg: var(--golf-surface);
+  --bs-card-border-color: transparent;
+  --bs-card-border-radius: var(--golf-radius);
+  --bs-card-inner-border-radius: calc(var(--golf-radius) - 1px);
+  box-shadow: var(--golf-shadow-1);
+}
+
+.nav-tabs {
+  --bs-nav-tabs-border-color: var(--golf-border);
+  --bs-nav-link-color: var(--golf-text-muted);
+  --bs-nav-link-hover-color: var(--golf-green-700);
+  --bs-nav-tabs-link-active-color: var(--golf-green-600);
+  --bs-nav-tabs-link-active-bg: transparent;
+  --bs-nav-tabs-link-active-border-color: transparent transparent var(--golf-green-600);
+  --bs-nav-tabs-link-hover-border-color: transparent transparent var(--golf-border);
+  margin-bottom: 1rem;
+
+  .nav-link {
+    font-weight: 500;
+    border-bottom-width: 2px;
+    border-top-left-radius: var(--golf-radius-sm);
+    border-top-right-radius: var(--golf-radius-sm);
+  }
+}
+
+.form-control,
+.form-select {
+  background-color: var(--golf-surface);
+  border-color: var(--golf-border);
+  border-radius: var(--golf-radius-sm);
+  color: var(--golf-text);
+
+  &:focus {
+    border-color: var(--golf-green-500);
+    box-shadow: 0 0 0 0.2rem rgb(27 122 70 / 0.2);
+  }
+}
+
+.form-check-input:checked {
+  background-color: var(--golf-green-600);
+  border-color: var(--golf-green-600);
+}
+
+.form-check-input:focus {
+  border-color: var(--golf-green-500);
+  box-shadow: 0 0 0 0.2rem rgb(27 122 70 / 0.2);
+}
+
+.form-check-input-green:checked {
+  border-color: var(--golf-green-600);
+  background-color: var(--golf-green-600);
+}
+
+.form-check-input-green:not(:checked) {
+  border-color: var(--golf-green-500);
+}
+
+.form-check-input-green:focus {
+  border-color: var(--golf-green-600);
+  box-shadow: 0 0 0 0.2rem rgb(27 122 70 / 0.25);
+}
+
+.alert {
+  border: 0;
+  border-left: 4px solid currentColor;
+  border-radius: var(--golf-radius-sm);
+  box-shadow: var(--golf-shadow-1);
+}
+
+.mdc-checkbox {
+  margin: 2px 8px auto 0;
+}
+
+// -----------------------------------------------------------------------------
+// 7. Scorecard semantics
+// -----------------------------------------------------------------------------
+
+// Classic golf-card marks: birdie = circle, eagle = double circle,
+// bogey = square, double bogey+ = double square. Par stays plain.
+.birdie,
+.eagle,
+.boggey,
+.doubleBoggey {
+  position: relative;
+  background-color: transparent;
+  color: var(--golf-text);
+  --bs-table-color-state: var(--golf-text);
+  font-weight: 600;
+
+  &::before,
+  &::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    pointer-events: none;
+    box-sizing: border-box;
+  }
+
+  &::before {
+    width: 1.75em;
+    height: 1.75em;
+    border: 2px solid currentColor;
+  }
+}
+
+.birdie,
+.eagle {
+  color: var(--score-birdie);
+  --bs-table-color-state: var(--score-birdie);
+
+  &::before {
+    border-radius: 50%;
+  }
+}
+
+.eagle {
+  color: var(--score-eagle);
+  --bs-table-color-state: var(--score-eagle);
+
+  &::after {
+    width: 2.25em;
+    height: 2.25em;
+    border: 2px solid currentColor;
+    border-radius: 50%;
+  }
+}
+
+.boggey,
+.doubleBoggey {
+  color: var(--score-bogey);
+  --bs-table-color-state: var(--score-bogey);
+
+  &::before {
+    border-radius: 3px;
+  }
+}
+
+.doubleBoggey {
+  color: var(--score-double);
+  --bs-table-color-state: var(--score-double);
+
+  &::after {
+    width: 2.25em;
+    height: 2.25em;
+    border: 2px solid currentColor;
+    border-radius: 4px;
+  }
+}
+
+.par {
+  background-color: transparent;
+  color: var(--golf-text);
+  --bs-table-color-state: var(--golf-text);
+}
+
+// Legend chips (opt-in for templates that want to explain the marks).
+.golf-score-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem 1.5rem;
+  padding: 0 0.25rem; // room for the outer ring of the eagle / double+ icons
+  font-size: 0.8rem;
+  color: var(--golf-text-muted);
+
+  span {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+  }
+
+  i {
+    display: inline-block;
+    width: 1.1em;
+    height: 1.1em;
+    border: 2px solid currentColor;
+  }
+
+  .legend-birdie { color: var(--score-birdie); i { border-radius: 50%; } }
+  .legend-eagle { color: var(--score-eagle); i { border-radius: 50%; box-shadow: 0 0 0 2px var(--golf-surface), 0 0 0 4px currentColor; } }
+  .legend-bogey { color: var(--score-bogey); i { border-radius: 2px; } }
+  .legend-double { color: var(--score-double); i { border-radius: 2px; box-shadow: 0 0 0 2px var(--golf-surface), 0 0 0 4px currentColor; } }
+}
+
+// Putts / penalties dots rendered above and below the stroke number.
 .blackDot {
   height: 7px;
   width: 7px;
-  background-color: black;
+  background-color: var(--golf-text);
   border-radius: 50%;
   display: inline-block;
 }
@@ -78,112 +661,60 @@ body { margin: 0; font-family: Roboto, "Helvetica Neue", sans-serif; touch-actio
 .redDot {
   height: 7px;
   width: 7px;
-  background-color: red;
+  background-color: var(--golf-flag);
   border-radius: 50%;
   display: inline-block;
 }
 
 .dotSeparator {
-
   width: 2px;
   height: 2px;
   display: inline-block;
 }
 
-.supsub {position: absolute}
-.subscript {display:block; position:relative; left:2px; top: -20px}
-.superscript {display:block; position:relative; left:2px; top: -5px}
+.supsub { position: absolute; }
+.subscript { display: block; position: relative; left: 2px; top: -20px; }
+.superscript { display: block; position: relative; left: 2px; top: -5px; }
 
-.centerImg {
-  display: block;
-  margin-left: auto;
-  margin-right: auto;
-  width: 50%;
-}
-
-// Bootstrap table cells take color/background from --bs-table-* variables, so set them alongside plain properties.
-.golf-green {
-  color: #198754;
-  --bs-table-color-state: #198754;
-}
-
-.golf-margin-top {
-  display: inline-block;
-  margin-top: 1rem;
-}
-
-.golf-margin-top-6 {
-  display: inline-block;
-  margin-top: 6px;
-}
-
-.golf-padding {
-  padding: 6px;
-}
-
-// Bootstrap tabs use the application green instead of the default link blue.
-.nav-tabs {
-  --bs-nav-link-color: #198754;
-  --bs-nav-link-hover-color: #146c43;
-  --bs-nav-tabs-link-active-color: #198754;
-}
-
-
-.form-check-input-green:checked {
-  border-color: #198754;
-  background-color: #198754;
-}
-
-.form-check-input-green:not(:checked) {
-  border-color: #28a745;
-}
-
-.form-check-input-green:focus {
-  border-color: #198754;
-  box-shadow: 0 0 0 0.2rem rgba(40, 167, 69, 0.25);
-}
-
+// Winner / selected cell: brand green fill.
 .highlight {
-  background-color: #198754;
-  color: white;
-  --bs-table-bg: #198754;
-  --bs-table-color-state: white;
+  background-color: var(--golf-green-600);
+  color: #fff;
+  --bs-table-bg: var(--golf-green-600);
+  --bs-table-color-state: #fff;
 }
 
 .no-highlight {
-  background-color: white;
-  color: black;
+  background-color: var(--golf-surface);
+  color: var(--golf-text);
+}
+
+// Handicap strokes received on a hole: 1 / 2 / 3 strokes. Clearly distinct hues
+// (green / yellow / orange) that stay readable on both white and sand backgrounds.
+.highlightHcp,
+.highlightHcp2,
+.highlightHcp3 {
+  color: var(--golf-hcp-text);
+  --bs-table-color-state: var(--golf-hcp-text);
+  font-weight: 600;
 }
 
 .highlightHcp {
-  background-color: #1bff0742;
-  --bs-table-bg: #1bff0742;
+  background-color: var(--golf-hcp-1);
+  --bs-table-bg: var(--golf-hcp-1);
 }
 
 .highlightHcp2 {
-  background-color: #ffc50739;
-  --bs-table-bg: #ffc50739;
+  background-color: var(--golf-hcp-2);
+  --bs-table-bg: var(--golf-hcp-2);
 }
 
 .highlightHcp3 {
-  background-color: #ff5e0739;
-  --bs-table-bg: #ff5e0739;
+  background-color: var(--golf-hcp-3);
+  --bs-table-bg: var(--golf-hcp-3);
 }
 
-.golf-red {
-  color: red;
-  --bs-table-color-state: red;
-  --bs-btn-color: red;
-  --bs-btn-hover-color: red;
-  --bs-btn-active-color: red;
-}
-
-.golf-red-bold {
-  color: red;
-  --bs-table-color-state: red;
-  font-weight: bold;
-}
-
+// Match-play result marker: ring around the winning net score.
 .highlightMPResult {
   position: relative;
 }
@@ -196,65 +727,107 @@ body { margin: 0; font-family: Roboto, "Helvetica Neue", sans-serif; touch-actio
   transform: translate(-50%, -50%);
   width: 2.3em;
   height: 2.3em;
-  border: 3px solid red;
+  border: 3px solid var(--golf-flag);
   border-radius: 50%;
   pointer-events: none;
 }
 
+// -----------------------------------------------------------------------------
+// 8. Legacy utility classes (kept so existing templates keep working)
+// -----------------------------------------------------------------------------
+.centerImg {
+  display: block;
+  margin-left: auto;
+  margin-right: auto;
+  width: 50%;
+}
+
+// Bootstrap table cells take color/background from --bs-table-* variables, so set them alongside plain properties.
+.golf-green {
+  color: var(--golf-green-600);
+  --bs-table-color-state: var(--golf-green-600);
+}
+
+.golf-red {
+  color: var(--golf-flag);
+  --bs-table-color-state: var(--golf-flag);
+  --bs-btn-color: var(--golf-flag);
+  --bs-btn-hover-color: var(--golf-flag);
+  --bs-btn-active-color: var(--golf-flag);
+}
+
+.golf-red-bold {
+  color: var(--golf-flag);
+  --bs-table-color-state: var(--golf-flag);
+  font-weight: bold;
+}
 
 .golf-orange {
-  color: orange;
-  --bs-table-color-state: orange;
+  color: var(--golf-orange);
+  --bs-table-color-state: var(--golf-orange);
 }
 
 .golf-gold {
-  color: darkkhaki;
-  --bs-table-color-state: darkkhaki;
+  color: var(--golf-gold);
+  --bs-table-color-state: var(--golf-gold);
 }
 
-.search {
-  margin-top: 5px;
+.golf-background-red {
+  background-color: var(--golf-flag);
+  color: #fff;
+  --bs-table-bg: var(--golf-flag);
+  --bs-table-color-state: #fff;
 }
 
-.mdc-checkbox  {
-  margin: 2px 8px auto 0;
+.golf-margin-top {
+  display: inline-block;
+  margin-top: 1rem;
+}
+
+.golf-margin-top-6 {
+  display: inline-block;
+  margin-top: 6px;
 }
 
 .golf-margin-top-15 {
   margin-top: 15px;
 }
 
-.golf-thick {
-  font-weight: bold;
-}
-
-.golf-width-120 {
-  width: 120px;
-}
-
-.golf-width-150 {
-  width: 150px;
-}
-
-.golf-width-160 {
-  width: 160px;
-}
-
-.golf-width-210 {
-  width: 210px;
-}
-
-.golf-width-300 {
-  width: 300px;
-}
-
 .golf-margin-bottom-6 {
   margin-bottom: 6px;
 }
 
-.golf-background-red {
-  background-color: red;
-  --bs-table-bg: red;
+.golf-padding {
+  padding: 6px;
+}
+
+.golf-thick {
+  font-weight: bold;
+}
+
+.golf-width-120 { width: 120px; }
+.golf-width-150 { width: 150px; }
+.golf-width-160 { width: 160px; }
+.golf-width-210 { width: 210px; }
+.golf-width-300 { width: 300px; }
+
+// Buttons keep the nominal width as a minimum but grow with their label, so longer
+// text (e.g. the Polish locale) never wraps onto a second line or overflows.
+@each $w in 120, 150, 160, 210, 300 {
+  button.golf-width-#{$w},
+  a.btn.golf-width-#{$w} {
+    width: auto;
+    min-width: #{$w}px;
+  }
+}
+
+.btn,
+.mat-mdc-button-base {
+  white-space: nowrap;
+}
+
+.search {
+  margin-top: 5px;
 }
 
 .w-5 {
@@ -267,6 +840,3 @@ body { margin: 0; font-family: Roboto, "Helvetica Neue", sans-serif; touch-actio
   text-align: center;
   vertical-align: middle;
 }
-
-
-
