@@ -31,8 +31,8 @@ export class NavigationComponent implements OnInit {
   currentPlayer: Player;
 
   locales = [
-    { code: 'en-US', name: 'English' },
-    { code: 'pl', name: 'Polski' },
+    { code: 'en-US', name: 'English', short: 'EN' },
+    { code: 'pl', name: 'Polski', short: 'PL' },
   ];
 
   ngOnInit(): void {

@@ -1,13 +1,17 @@
+import { Component } from '@angular/core';
 import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
 import { provideHttpClient, withInterceptorsFromDi } from '@angular/common/http';
 import { provideHttpClientTesting } from '@angular/common/http/testing';
-import { provideRouter } from '@angular/router';
+import { Router, provideRouter } from '@angular/router';
 import { of, throwError } from 'rxjs';
 import { Hcp34Component } from './hcp34.component';
 import { AuthenticationService } from '@/_services/authentication.service';
 import { HttpService } from '@/_services/http.service';
 import { CycleHttpService } from '../cycles/_services/cycleHttp.service';
 import { Hole } from '@/_models/hole';
+
+@Component({ template: '' })
+class LoginStubComponent {}
 
 const scorecardMock = {
   scorecard: {
@@ -113,7 +117,7 @@ const capHolesMock: Hole[] = Array.from({ length: 18 }, (_, i) => ({
       providers: [
         provideHttpClient(withInterceptorsFromDi()),
         provideHttpClientTesting(),
-        provideRouter([]),
+        provideRouter([{ path: 'login', component: LoginStubComponent }]),
       ],
     }).compileComponents();
   }));
@@ -130,12 +134,15 @@ const capHolesMock: Hole[] = Array.from({ length: 18 }, (_, i) => ({
     expect(component).toBeTruthy();
   });
 
-  it('should logout when player does not exist', () => {
+  it('should logout and navigate to login when player does not exist', async () => {
     currentPlayerValueSpy.and.returnValue(null);
     const authService = TestBed.inject(AuthenticationService);
     const logoutSpy = spyOn(authService, 'logout');
+    const router = TestBed.inject(Router);
     fixture.detectChanges();
+    await fixture.whenStable();
     expect(logoutSpy).toHaveBeenCalled();
+    expect(router.url).toBe('/login');
   });
 
   it('should compute full and 3/4 stableford netto', () => {

@@ -1,12 +1,13 @@
 <nav class="navbar navbar-dark golf-navbar">
   <div class="container-fluid">
+    <div class="golf-nav-row">
     <a class="navbar-brand" href="#">
       <svg class="golf-brand-flag" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
         <path d="M6 22V3" />
         <path d="M6 3l12 4-12 4" fill="currentColor" stroke="none" />
         <ellipse cx="11" cy="21" rx="7" ry="2" opacity="0.5" />
       </svg>
-      DGNG v3.24.1
+      DGNG v3.24.2
     </a>
     @if (currentPlayer) {
       <a class="golf-hcp-pill" routerLink="/updatePlayer">
@@ -16,8 +17,8 @@
     <label for="localeSelect" class="visually-hidden">Language</label>
     <select id="localeSelect" class="form-select golf-locale-select" (change)="onChange()" [(ngModel)]="activeLocale">
       @for (locale of locales; track locale) {
-        <option [value]="locale.code">
-          {{locale.name}}
+        <option [value]="locale.code" [title]="locale.name">
+          {{locale.short}}
         </option>
       }
     </select>
@@ -60,6 +61,7 @@
         <span class="navbar-toggler-icon"></span>
       </button>
     }
+    </div>
 
     @if (currentPlayer && display) {
       <div class="navbar-collapse login p-4" id="navbarToggleLogIn">

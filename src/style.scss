@@ -280,6 +280,15 @@ a {
   padding-top: 0.5rem;
   padding-bottom: 0.5rem;
 
+  .golf-nav-row {
+    display: flex;
+    flex: 1 0 100%;
+    align-items: center;
+    flex-wrap: nowrap;
+    gap: 0.5rem;
+    min-width: 0;
+  }
+
   .navbar-brand {
     font-family: var(--golf-font-brand);
     font-weight: 700;
@@ -288,6 +297,9 @@ a {
     display: inline-flex;
     align-items: center;
     gap: 0.5rem;
+    margin-right: 0;
+    white-space: nowrap;
+    flex: 0 1 auto;
   }
 
   .golf-brand-flag {
@@ -306,6 +318,8 @@ a {
     background: rgb(255 255 255 / 0.92);
     color: var(--golf-green-900);
     text-decoration: none;
+    white-space: nowrap;
+    flex: none;
     @include golf-transition(background-color 0.15s ease);
 
     &:hover {
@@ -315,14 +329,16 @@ a {
 
   .golf-locale-select {
     width: auto;
-    padding: 0.2rem 1.6rem 0.2rem 0.6rem;
+    flex: none;
+    margin-left: auto; // pushes language, theme and menu buttons to the right edge
+    padding: 0.2rem 1.35rem 0.2rem 0.55rem;
     font-size: 0.75rem;
     font-weight: 500;
     color: #fff;
     background-color: #2a7d52;
     background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3e%3cpath fill='none' stroke='%23ffffff' stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='m2 5 6 6 6-6'/%3e%3c/svg%3e");
-    background-size: 12px 9px;
-    background-position: right 0.5rem center;
+    background-size: 10px 8px;
+    background-position: right 0.45rem center;
     border: 1px solid rgb(255 255 255 / 0.3);
     border-radius: 999px;
     cursor: pointer;
@@ -340,6 +356,7 @@ a {
 
   .golf-theme-toggle {
     display: inline-flex;
+    flex: none;
     align-items: center;
     justify-content: center;
     width: 2rem;
@@ -368,11 +385,74 @@ a {
   }
 
   .navbar-toggler {
+    flex: none;
+    padding: 0.25rem 0.45rem;
+    font-size: 1rem;
     border-color: rgb(255 255 255 / 0.35);
     border-radius: var(--golf-radius-sm);
 
     &:focus {
       box-shadow: 0 0 0 0.2rem rgb(255 255 255 / 0.25);
+    }
+  }
+
+  // Phones: keep the whole header on a single row.
+  @media (max-width: 400px) {
+    .golf-nav-row {
+      gap: 0.3rem;
+    }
+
+    .navbar-brand {
+      font-size: 0.95rem;
+      letter-spacing: 0;
+      gap: 0.35rem;
+    }
+
+    .golf-brand-flag {
+      width: 0.95rem;
+      height: 0.95rem;
+    }
+
+    .golf-hcp-pill {
+      font-size: 0.7rem;
+      padding: 0.2rem 0.45rem;
+      letter-spacing: 0;
+    }
+
+    .golf-theme-toggle {
+      width: 1.85rem;
+      height: 1.85rem;
+    }
+
+    .navbar-toggler {
+      padding: 0.25rem 0.4rem;
+    }
+  }
+
+  // Small phones (and 360px windows with a page scrollbar): drop the decorative flag.
+  @media (max-width: 380px) {
+    .golf-brand-flag {
+      display: none;
+    }
+  }
+
+  // Very narrow phones (320px): tighten spacing further.
+  @media (max-width: 340px) {
+    > .container-fluid {
+      padding-left: 0.5rem;
+      padding-right: 0.5rem;
+    }
+
+    .golf-nav-row {
+      gap: 0.25rem;
+    }
+
+    .golf-hcp-pill {
+      padding: 0.2rem 0.4rem;
+    }
+
+    .navbar-toggler {
+      padding: 0.2rem 0.35rem;
     }
   }
 
@@ -698,25 +778,41 @@ a {
 
 // Handicap strokes received on a hole: 1 / 2 / 3 strokes. Clearly distinct hues
 // (green / yellow / orange) that stay readable on both white and sand backgrounds.
+// The ".table" prefix keeps these ahead of the generic table header styling, because the
+// stroke legend uses them on <th> cells inside a <thead>.
 .highlightHcp,
 .highlightHcp2,
-.highlightHcp3 {
+.highlightHcp3,
+.table .highlightHcp,
+.table .highlightHcp2,
+.table .highlightHcp3 {
   color: var(--golf-hcp-text);
   --bs-table-color-state: var(--golf-hcp-text);
   font-weight: 600;
 }
 
-.highlightHcp {
+.table .highlightHcp,
+.table .highlightHcp2,
+.table .highlightHcp3 {
+  font-size: inherit;
+  letter-spacing: normal;
+  text-transform: none;
+}
+
+.highlightHcp,
+.table .highlightHcp {
   background-color: var(--golf-hcp-1);
   --bs-table-bg: var(--golf-hcp-1);
 }
 
-.highlightHcp2 {
+.highlightHcp2,
+.table .highlightHcp2 {
   background-color: var(--golf-hcp-2);
   --bs-table-bg: var(--golf-hcp-2);
 }
 
-.highlightHcp3 {
+.highlightHcp3,
+.table .highlightHcp3 {
   background-color: var(--golf-hcp-3);
   --bs-table-bg: var(--golf-hcp-3);
 }

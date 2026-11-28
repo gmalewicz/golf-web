@@ -284,7 +284,9 @@ describe("OnlineScoreCardViewComponent", () => {
     component = fixture.componentInstance;
     fixture.detectChanges();
 
-    (component as unknown as Record<string, () => void>)["clear"]();
+    // destroying the fixture runs ngOnDestroy -> clear(); doing it here keeps the console spy active
+    // while the rejection is handled (the afterEach destroy would log after the spy is gone)
+    fixture.destroy();
     await fixture.whenStable();
 
     expect(log).toHaveBeenCalledWith(new Error("deactivate failed"));
