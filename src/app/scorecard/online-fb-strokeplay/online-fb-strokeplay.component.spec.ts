@@ -141,7 +141,7 @@ describe('OnlineFbStrokeplayComponent', () => {
     expect(component.teamDiffSgn()).toBe(2);
     const heading: HTMLElement = fixture.nativeElement.querySelector('h3');
     expect(heading.textContent.replace(/\s+/g, ' ').trim()).toBe('Team 1: 2');
-    expect(heading.querySelectorAll('.golf-red-bold').length).toBe(0);
+    expect(heading.querySelectorAll('.golf-red-bold')).toHaveSize(0);
   });
 
   it('should show team 2 with the winning margin when team 2 is ahead', () => {
@@ -154,7 +154,7 @@ describe('OnlineFbStrokeplayComponent', () => {
     expect(component.teamDiffSgn()).toBe(-1);
     const heading: HTMLElement = fixture.nativeElement.querySelector('h3');
     expect(heading.textContent.replace(/\s+/g, ' ').trim()).toBe('Team 2: 1');
-    expect(heading.querySelectorAll('.golf-red-bold').length).toBe(0);
+    expect(heading.querySelectorAll('.golf-red-bold')).toHaveSize(0);
   });
 
   it('should show Tie when the result is a tie', () => {

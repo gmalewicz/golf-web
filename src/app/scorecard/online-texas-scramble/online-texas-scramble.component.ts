@@ -48,12 +48,13 @@ export class OnlineTexasScrambleComponent extends OnlineRoundBaseComponent {
   holeHcpSgn = signal<number[][]>([]);
 
   // the score entry shows teams instead of players
-  entryRoundsSgn = computed<OnlineRound[]>(() =>
-    this.scorersSgn().map(round => ({
+  entryRoundsSgn = computed<OnlineRound[]>(() => {
+    const teamLabel = $localize`:@@onlFbSp-team:Team`;
+    return this.scorersSgn().map(round => ({
       ...round,
-      player: { ...round.player, nick: `${$localize`:@@onlFbSp-team:Team`} ${round.team}` }
-    }))
-  );
+      player: { ...round.player, nick: `${teamLabel} ${round.team}` }
+    }));
+  });
 
   // team players names [team], e.g. "anna/bob"
   teamNamesSgn = computed<string[]>(() =>

@@ -20,7 +20,7 @@
         var stored = null;
         try { stored = localStorage.getItem('golf-theme-mode'); } catch (e) { /* storage unavailable */ }
         var dark = stored === 'dark' || (stored !== 'light' && globalThis.matchMedia('(prefers-color-scheme: dark)').matches);
-        document.documentElement.setAttribute('data-bs-theme', dark ? 'dark' : 'light');
+        document.documentElement.dataset.bsTheme = dark ? 'dark' : 'light';
         document.documentElement.style.colorScheme = stored === 'dark' || stored === 'light' ? stored : 'light dark';
       })();
     </script>

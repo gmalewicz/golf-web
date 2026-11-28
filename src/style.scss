@@ -96,6 +96,15 @@
 }
 
 // -----------------------------------------------------------------------------
+// 1b. Motion: transitions only apply when the user has not asked for reduced motion
+// -----------------------------------------------------------------------------
+@mixin golf-transition($value...) {
+  @media (prefers-reduced-motion: no-preference) {
+    transition: $value;
+  }
+}
+
+// -----------------------------------------------------------------------------
 // 2. Bootstrap variable mapping
 // -----------------------------------------------------------------------------
 :root,
@@ -148,7 +157,7 @@
 .btn {
   font-weight: 500;
   letter-spacing: 0.01em;
-  transition: background-color 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease, transform 0.1s ease;
+  @include golf-transition(background-color 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease, transform 0.1s ease);
 
   &:active {
     transform: translateY(1px);
@@ -189,10 +198,8 @@ html {
     ),
     density: -1,
   ));
-}
 
-// Brand green instead of the generic M3 green for primary surfaces.
-html {
+  // Brand green instead of the generic M3 green for primary surfaces.
   --mat-sys-primary: var(--golf-green-600);
   --mat-sys-on-primary: #ffffff;
   --mat-sys-primary-container: var(--golf-green-100);
@@ -249,7 +256,7 @@ h2, .h2 {
 
 a {
   text-decoration: none;
-  transition: color 0.15s ease;
+  @include golf-transition(color 0.15s ease);
 
   &:hover {
     text-decoration: underline;
@@ -299,7 +306,7 @@ a {
     background: rgb(255 255 255 / 0.92);
     color: var(--golf-green-900);
     text-decoration: none;
-    transition: background-color 0.15s ease;
+    @include golf-transition(background-color 0.15s ease);
 
     &:hover {
       background: #fff;
@@ -312,7 +319,7 @@ a {
     font-size: 0.75rem;
     font-weight: 500;
     color: #fff;
-    background-color: rgb(255 255 255 / 0.12);
+    background-color: #2a7d52;
     background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3e%3cpath fill='none' stroke='%23ffffff' stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='m2 5 6 6 6-6'/%3e%3c/svg%3e");
     background-size: 12px 9px;
     background-position: right 0.5rem center;
@@ -339,11 +346,11 @@ a {
     height: 2rem;
     padding: 0;
     color: #fff;
-    background: rgb(255 255 255 / 0.12);
+    background: #2a7d52;
     border: 1px solid rgb(255 255 255 / 0.3);
     border-radius: 999px;
     cursor: pointer;
-    transition: background-color 0.15s ease;
+    @include golf-transition(background-color 0.15s ease);
 
     svg {
       width: 1.05rem;
@@ -351,7 +358,7 @@ a {
     }
 
     &:hover {
-      background: rgb(255 255 255 / 0.22);
+      background: #226f48;
     }
 
     &:focus-visible {
@@ -381,12 +388,12 @@ a {
     font-weight: 500;
     padding: 0.55rem 0.75rem;
     border-radius: var(--golf-radius-sm);
-    transition: background-color 0.15s ease, color 0.15s ease;
+    @include golf-transition(background-color 0.15s ease, color 0.15s ease);
 
     &:hover,
     &:focus-visible {
       color: #fff;
-      background: rgb(255 255 255 / 0.1);
+      background: #145a36;
       text-decoration: none;
     }
   }

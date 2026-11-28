@@ -11,8 +11,7 @@ export class ThemeService {
   private readonly systemDark = signal(this.media?.matches ?? false);
 
   readonly mode = signal<ThemeMode>(this.readStoredMode());
-  readonly resolved = computed<'light' | 'dark'>(() =>
-    this.mode() === 'system' ? (this.systemDark() ? 'dark' : 'light') : (this.mode() as 'light' | 'dark'));
+  readonly resolved = computed<'light' | 'dark'>(() => this.resolve(this.mode(), this.systemDark()));
 
   constructor() {
     this.media?.addEventListener('change', e => this.systemDark.set(e.matches));
@@ -43,9 +42,16 @@ export class ThemeService {
     }
   }
 
+  private resolve(mode: ThemeMode, systemDark: boolean): 'light' | 'dark' {
+    if (mode === 'system') {
+      return systemDark ? 'dark' : 'light';
+    }
+    return mode;
+  }
+
   private apply(mode: ThemeMode, resolved: 'light' | 'dark'): void {
     const root = document.documentElement;
-    root.setAttribute('data-bs-theme', resolved);
+    root.dataset['bsTheme'] = resolved;
     // Material M3 uses light-dark(), which follows the CSS color-scheme property.
     root.style.colorScheme = mode === 'system' ? 'light dark' : mode;
   }
