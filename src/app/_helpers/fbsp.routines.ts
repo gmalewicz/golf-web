@@ -91,5 +91,20 @@ export function calculateFbspTeamResults(strokes: (number | null | undefined)[][
       return { ...teamInfo, holes, front, back, total: front + back };
     });
 
+  // Players are marked only on the holes won by their team.
+  if (teamResults.length === 2) {
+    for (let hole = 0; hole < HOLES; hole++) {
+      const [first, second] = teamResults.map(teamInfo => teamInfo.holes[hole]);
+      let winner: (typeof teamResults)[number] | undefined;
+
+      if (first !== undefined && second !== undefined && first !== second) {
+        winner = first < second ? teamResults[0] : teamResults[1];
+      }
+
+      teamResults.filter(teamInfo => teamInfo !== winner)
+        .forEach(teamInfo => teamInfo.players.forEach(player => counting[player][hole] = false));
+    }
+  }
+
   return { teams: teamResults, counting };
 }

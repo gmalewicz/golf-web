@@ -7,24 +7,26 @@
         <button class="nav-link active" id="summary-tab" data-bs-toggle="tab" data-bs-target="#summary" type="button"
         role="tab" aria-controls="summary" aria-selected="true" (click)="onTabClick(1)" i18n="@@round-summary">Summary</button>
       </li>
-      <li class="nav-item">
-        <button class="nav-link" id="whs-tab" data-bs-toggle="tab" data-bs-target="#p0" type="button"
-        role="tab" aria-controls="p0" aria-selected="false" (click)="onTabClick(2)">{{round?.player?.[0]?.nick}}</button>
-      </li>
+      @if (round?.format !== Format.TEXAS_SCRAMBLE) {
+        <li class="nav-item">
+          <button class="nav-link" id="whs-tab" data-bs-toggle="tab" data-bs-target="#p0" type="button"
+          role="tab" aria-controls="p0" aria-selected="false" (click)="onTabClick(2)">{{round?.player?.[0]?.nick}}</button>
+        </li>
+      }
       <li>
-        @if (round?.player?.length > 1) {
+        @if (round?.format !== Format.TEXAS_SCRAMBLE && round?.player?.length > 1) {
           <button class="nav-link" id="whs-tab2" data-bs-toggle="tab" data-bs-target="#p1" type="button"
           role="tab" aria-controls="p1" aria-selected="false" (click)="onTabClick(3)">{{round?.player?.[1]?.nick}}</button>
         }
       </li>
       <li>
-        @if (round?.player?.length > 2) {
+        @if (round?.format !== Format.TEXAS_SCRAMBLE && round?.player?.length > 2) {
           <button class="nav-link" id="whs-tab3" data-bs-toggle="tab" data-bs-target="#p2" type="button"
           role="tab" aria-controls="p3" aria-selected="false" (click)="onTabClick(4)">{{round?.player?.[2]?.nick}}</button>
         }
       </li>
       <li>
-        @if (round?.player?.length > 3) {
+        @if (round?.format !== Format.TEXAS_SCRAMBLE && round?.player?.length > 3) {
           <button class="nav-link" id="whs-tab4" data-bs-toggle="tab" data-bs-target="#p3" type="button"
           role="tab" aria-controls="p3" aria-selected="false" (click)="onTabClick(5)">{{round?.player?.[3]?.nick}}</button>
         }
@@ -131,10 +133,12 @@
     </button>
     &nbsp;
     @if (!viewOnly) {
-      <button [disabled]="loading" class="btn btn-success" (click)="onEdit()" i18n="@@round-edit">
-        Edit
-      </button>
-      &nbsp;
+      @if (round?.format !== Format.TEXAS_SCRAMBLE) {
+        <button [disabled]="loading" class="btn btn-success" (click)="onEdit()" i18n="@@round-edit">
+          Edit
+        </button>
+        &nbsp;
+      }
       <button [disabled]="loading" [loading]="loading" class="btn btn-success" (click)="onDelete()">
         <span i18n="@@round-delete">Delete</span>
       </button>

@@ -1,7 +1,8 @@
 import { Course, Format } from '@/_models';
-import { AlertService, AuthenticationService } from '@/_services';
+import { AlertService, AuthenticationService, HttpService } from '@/_services';
 import { Component, OnInit, signal, inject, ChangeDetectionStrategy } from '@angular/core';
 import { Router  } from '@angular/router';
+import { finalize } from 'rxjs';
 import { PlayerSelectorComponent } from "./player-selector/player-selector.component";
 import { LoadingDirective } from '@/_helpers/directives/LoadingDirective';
 
@@ -19,6 +20,7 @@ import { LoadingDirective } from '@/_helpers/directives/LoadingDirective';
 export class OnlineRoundDefComponent implements OnInit {
   protected alertService = inject(AlertService);
   private readonly authenticationService = inject(AuthenticationService);
+  private readonly httpService = inject(HttpService);
   private readonly router = inject(Router);
 
 
@@ -46,7 +48,25 @@ export class OnlineRoundDefComponent implements OnInit {
   private getCourseData() {
     // grab course from the history
     this.courseSgn.set(history.state.data.course);
-    this.displaySgn.set(true);
+    this.refreshPlayerHcp();
+  }
+
+  // the handicap stored in the browser may be outdated, e.g. after the update from WHS
+  private refreshPlayerHcp() {
+    const currentPlayer = this.authenticationService.currentPlayerValue;
+
+    this.httpService.getPlayerForNick(encodeURIComponent(currentPlayer.nick)).pipe(
+      finalize(() => this.displaySgn.set(true))
+    ).subscribe({
+      next: player => {
+        if (player?.whs !== undefined && player.whs !== null) {
+          currentPlayer.whs = player.whs;
+          this.authenticationService.updateStorage();
+        }
+      },
+      // the stored handicap is used when the current one cannot be retrieved
+      error: () => undefined
+    });
   }
 
   changeFormat(format: Format) {

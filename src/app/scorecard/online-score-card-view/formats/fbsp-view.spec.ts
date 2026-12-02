@@ -47,12 +47,12 @@ describe("FBSPView", () => {
     ]);
   });
 
-  it("should calculate team net as best net score and mark counting players", () => {
+  it("should calculate team net as best net score and mark counting players only on holes won by the team", () => {
     const rounds = [
-      createCalculatedRound(1, 1, [5, 4]),
-      createCalculatedRound(2, 1, [5, 6]),
-      createCalculatedRound(3, 2, [4, 4]),
-      createCalculatedRound(4, 2, [6, 7]),
+      createCalculatedRound(1, 1, [5, 4, 4]),
+      createCalculatedRound(2, 1, [5, 6, 5]),
+      createCalculatedRound(3, 2, [4, 3, 6]),
+      createCalculatedRound(4, 2, [6, 7, 6]),
     ];
     const hcp = noHcp();
     hcp[1][0] = 1;
@@ -60,13 +60,28 @@ describe("FBSPView", () => {
     const result = calculateFbspResult(rounds, hcp);
 
     expect(result.teams).toHaveSize(2);
-    expect(result.teams[0].holes.slice(0, 2)).toEqual([4, 4]);
-    expect(result.teams[1].holes.slice(0, 2)).toEqual([4, 4]);
-    expect(result.teams[0].total).toBe(8);
-    expect(result.counting[0][0]).toBeFalse();
-    expect(result.counting[1][0]).toBeTrue();
-    expect(result.counting[0][1]).toBeTrue();
-    expect(result.counting[2][1]).toBeTrue();
+    expect(result.teams[0].holes.slice(0, 3)).toEqual([4, 4, 4]);
+    expect(result.teams[1].holes.slice(0, 3)).toEqual([4, 3, 6]);
+    expect(result.teams[0].total).toBe(12);
+    // hole 1 is tied
+    expect([0, 1, 2, 3].map(player => result.counting[player][0])).toEqual([false, false, false, false]);
+    // hole 2 is won by team 2
+    expect([0, 1, 2, 3].map(player => result.counting[player][1])).toEqual([false, false, true, false]);
+    // hole 3 is won by team 1
+    expect([0, 1, 2, 3].map(player => result.counting[player][2])).toEqual([true, false, false, false]);
+  });
+
+  it("should not mark counting players when three players have the same net score", () => {
+    const rounds = [
+      createCalculatedRound(1, 1, [5, 4]),
+      createCalculatedRound(2, 1, [5, 6]),
+      createCalculatedRound(3, 2, [5, 7]),
+    ];
+
+    const result = calculateFbspResult(rounds, noHcp());
+
+    expect([0, 1, 2].map(player => result.counting[player][0])).toEqual([false, false, false]);
+    expect([0, 1, 2].map(player => result.counting[player][1])).toEqual([true, false, false]);
   });
 
   it("should not calculate team result until all team players have a score", () => {

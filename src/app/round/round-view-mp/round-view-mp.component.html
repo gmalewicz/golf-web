@@ -56,15 +56,42 @@
           </tr>
           @for (idx of 2 | range; track idx;) {
             <tr class="center">
+              <th id="grossNick">{{round().player[idx].nick}}</th>
+              @for (i of 9 | range; track i;) {
+                <td class="center" [ngClass]="[highlightHCP[idx][i], highlightResultSgn()[idx][i] ? 'golf-red-bold' : '']">
+                  @if (round().scoreCard?.[i + (idx * 18)]?.stroke === 16) {
+                    <span>x</span>
+                  } @else {
+                    {{round().scoreCard?.[i + (idx * 18)]?.stroke}}
+                  }
+                </td>
+              }
+              <th scope="col" class="center">{{playerSums[idx]?.front}}</th>
+              @for (i of 9 | range; track i;) {
+                <td class="center" [ngClass]="[highlightHCP[idx][i + 9], highlightResultSgn()[idx][i + 9] ? 'golf-red-bold' : '']">
+                  @if (round().scoreCard?.[i + 9 + (idx * 18)]?.stroke === 16) {
+                    <span>x</span>
+                  } @else {
+                    {{round().scoreCard?.[i + 9 + (idx * 18)]?.stroke}}
+                  }
+                </td>
+              }
+              <th scope="col" class="center">{{playerSums[idx]?.back}}</th>
+              <th scope="col" class="center">{{playerSums[idx]?.total}}</th>
+            </tr>
+          }
+          <tr id="empty4" colspan="21">&nbsp;</tr>
+          @for (idx of 2 | range; track idx;) {
+            <tr class="center">
               <th  id="bck">{{round().player[idx].nick}}</th>
               @for (i of 9 | range; track i;) {
-                <td class="center" [ngClass]="[highlightHCP[idx][i], highlightResultSgn()[idx][i]]">
+                <td class="center" [ngClass]="highlightResultSgn()[idx][i]">
                   {{mpResultHistory[idx][i]}}
                 </td>
               }
               <th  id="mpr" class="center"></th>
               @for (index2 of 9 | range; track index2; let i = $index) {
-                <td class="center" [ngClass]="[highlightHCP[idx][i + 9], highlightResultSgn()[idx][i + 9]]">
+                <td class="center" [ngClass]="highlightResultSgn()[idx][i + 9]">
                   {{mpResultHistory[idx][i + 9]}}
                 </td>
               }

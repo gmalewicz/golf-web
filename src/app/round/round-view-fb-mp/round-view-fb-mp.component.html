@@ -9,28 +9,6 @@
         <tbody>
           <tr appRoundParRow [round]="round()" [teamColumn]="true"></tr>
           <tr appRoundSiRow [round]="round()" [teamColumn]="true"></tr>
-          @for (idx of 2 | range; track idx;) {
-            <tr class="center">
-              @if (idx === 0) {
-                <th id="bck2" class="center align-middle" rowspan="2" i18n="@@onlnScorView-fbspResult">Result</th>
-              }
-              @for (i of 9 | range; track i;) {
-                <td class="center" [ngClass]="highlightResultSgn()[idx][i]">
-                  {{mpResultHistorySgn()[idx][i]}}
-                </td>
-              }
-              <th  id="mpr" class="center"></th>
-              @for (index2 of 9 | range; track index2; let i = $index) {
-                <td class="center" [ngClass]="highlightResultSgn()[idx][i + 9]">
-                  {{mpResultHistorySgn()[idx][i + 9]}}
-                </td>
-              }
-              <th  id="mpt2" class="center"></th>
-              <th  id="mp4" class="center"></th>
-              <th  id="mpTeam" class="center">{{idx + 1}}</th>
-            </tr>
-          }
-          <tr id="empty4" colspan="21">&nbsp;</tr>
           @for (players of teamPlayers; track $index; let t = $index) {
             @if (t > 0) {
               <tr>
@@ -66,6 +44,28 @@
               }
             </tr>
             }
+          }
+          <tr id="empty4" colspan="21">&nbsp;</tr>
+          @for (idx of 2 | range; track idx;) {
+            <tr class="center">
+              @if (idx === 0) {
+                <th id="bck2" class="center align-middle" rowspan="2" i18n="@@onlnScorView-fbspResult">Result</th>
+              }
+              @for (i of 9 | range; track i;) {
+                <td class="center" [ngClass]="highlightResultSgn()[idx][i]">
+                  {{mpResultHistorySgn()[idx][i]}}
+                </td>
+              }
+              <th  id="mpr" class="center"></th>
+              @for (index2 of 9 | range; track index2; let i = $index) {
+                <td class="center" [ngClass]="highlightResultSgn()[idx][i + 9]">
+                  {{mpResultHistorySgn()[idx][i + 9]}}
+                </td>
+              }
+              <th  id="mpt2" class="center"></th>
+              <th  id="mp4" class="center"></th>
+              <th  id="mpTeam" class="center">{{idx + 1}}</th>
+            </tr>
           }
         </tbody>
       </table>

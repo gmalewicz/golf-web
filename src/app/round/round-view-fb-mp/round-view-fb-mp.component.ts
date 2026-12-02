@@ -175,12 +175,12 @@ export class RoundViewFbMpComponent implements OnInit {
         }
 
         const minScore = Math.min(...playerResults);
+        const holeTied = firstTeamResult === secondTeamResult;
 
-        //highlight the winner(s)
-        this.highlightWinnerSgn()[0][index] = (playerResults[0] === minScore) ? 'golf-red-bold' : '';
-        this.highlightWinnerSgn()[1][index] = (playerResults[1] === minScore) ? 'golf-red-bold' : '';
-        this.highlightWinnerSgn()[2][index] = (playerResults[2] === minScore) ? 'golf-red-bold' : '';
-        this.highlightWinnerSgn()[3][index] = (playerResults[3] === minScore) ? 'golf-red-bold' : '';
+        //highlight the winner(s), none when the hole is tied
+        for (let p = 0; p < 4; p++) {
+          this.highlightWinnerSgn()[p][index] = (!holeTied && playerResults[p] === minScore) ? 'golf-red-bold' : '';
+        }
       }
     });
 

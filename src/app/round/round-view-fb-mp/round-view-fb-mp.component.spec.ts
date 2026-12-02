@@ -49,6 +49,18 @@ describe('RoundViewFbMpComponent', () => {
     expect(fixture.nativeElement.querySelectorAll('td[colspan="23"]')).toHaveSize(1);
   });
 
+  it('should not mark any player red when three players tie for the lowest net on a hole', () => {
+    const round = getTestRound();
+    [5, 9, 5, 5].forEach((stroke, idx) => round.scoreCard![idx * 18].stroke = stroke);
+
+    const tiedFixture = TestBed.createComponent(RoundViewFbMpComponent);
+    tiedFixture.componentRef.setInput('round', round);
+    tiedFixture.detectChanges();
+
+    expect(tiedFixture.componentInstance.mpScore[0]).toBe(0);
+    expect([0, 1, 2, 3].map(p => tiedFixture.componentInstance.highlightWinnerSgn()[p][0])).toEqual(['', '', '', '']);
+  });
+
   afterAll(() => {
     TestBed.resetTestingModule();
   });

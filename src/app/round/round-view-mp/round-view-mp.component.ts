@@ -7,6 +7,7 @@ import { NgClass } from '@angular/common';
 import { RangePipe } from "../../_helpers/range";
 import { Format } from '@/_models/format';
 import { LoadingDirective } from '@/_helpers/directives/LoadingDirective';
+import { calculateFbspPlayerSum, FbspPlayerSum } from '@/_helpers/fbsp.routines';
 
 
 @Component({
@@ -34,6 +35,8 @@ export class RoundViewMPComponent implements OnInit {
   mpScore: number[];
   mpResult: string[];
   mpResultHistory: string[][];
+  // gross strokes sums per player
+  playerSums: FbspPlayerSum[] = [];
   highlightResultSgn:  WritableSignal<string[][]> = signal(new Array(2).fill('').map(() => new Array(18).fill('')));
 
   ngOnInit(): void {
@@ -123,6 +126,9 @@ export class RoundViewMPComponent implements OnInit {
     this.first9par = this.round().course.holes.map(h => h.par).
             reduce((p, n, i) => { if (i < 9) { return p + n; } else { return p; } }, 0);
     this.last9par = this.round().course.par - this.first9par;
+
+    this.playerSums = [0, 1].map(idx => calculateFbspPlayerSum(
+      Array.from({ length: 18 }, (_, hole) => this.round().scoreCard?.[hole + idx * 18]?.stroke)));
   }
 
   private calculateMpResult() {
