@@ -1,5 +1,7 @@
 import { ballPickedUpStrokes } from "@/_helpers/common";
 import { Round } from "@/_models/round";
+import { Format } from "@/_models/format";
+import { buildTexasTeams, calculateTexasPlayerHcp } from "@/_helpers/texas-scramble.routines";
 import { Component, OnInit, input, ChangeDetectionStrategy } from "@angular/core";
 import { DecimalPipe } from "@angular/common";
 import { LoadingDirective } from '@/_helpers/directives/LoadingDirective';
@@ -26,8 +28,24 @@ export class RoundSummaryComponent implements OnInit {
 
   display: boolean;
 
+  // a scramble has no individual results, only the player handicap data is shown
+  get isTexasScramble(): boolean {
+    return this.round().format === Format.TEXAS_SCRAMBLE;
+  }
+
+  // player share of the team handicap [player], e.g. 35 for the lowest handicap in a team of two
+  texasAllowance: number[] = [];
+  // player unrounded course handicap multiplied by the allowance [player]
+  texasWeightedHcp: number[] = [];
+  // team playing handicap, the same for each team member [player]
+  texasPlayingHcp: number[] = [];
+
   ngOnInit(): void {
     this.display = false;
+
+    if (this.isTexasScramble) {
+      this.calculateTexasHandicaps();
+    }
 
     this.score = new Array(this.round().player.length).fill(0);
     this.netScore = new Array(this.round().player.length).fill(0);
@@ -43,6 +61,30 @@ export class RoundSummaryComponent implements OnInit {
 
   protected teeName(teeId: number): string | undefined {
     return this.round().course.tees?.find((t) => t.id === teeId)?.tee;
+  }
+
+  private calculateTexasHandicaps() {
+    const players = this.round().player;
+    const course = this.round().course;
+
+    const hcps = players.map(pl => calculateTexasPlayerHcp(pl.roundDetails.teeType,
+                                                           pl.roundDetails.whs,
+                                                           pl.roundDetails.sr,
+                                                           pl.roundDetails.cr,
+                                                           course.holes,
+                                                           course.par));
+
+    const teams = buildTexasTeams(players.map((pl, idx) => ({
+      team: pl.roundDetails.team ?? (players.length === 3 || idx < 2 ? 1 : 2),
+      teeType: pl.roundDetails.teeType,
+      hcp: hcps[idx]
+    })));
+
+    teams.forEach(team => team.players.forEach((plIdx, i) => {
+      this.texasAllowance[plIdx] = team.allowances[i];
+      this.texasWeightedHcp[plIdx] = hcps[plIdx] * team.allowances[i] / 100;
+      this.texasPlayingHcp[plIdx] = team.hcp;
+    }));
   }
 
 

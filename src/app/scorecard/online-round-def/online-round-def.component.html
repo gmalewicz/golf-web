@@ -27,7 +27,9 @@
           role="tab" aria-controls="ts-tab" aria-selected="false" (click)="changeFormat(Format.TEXAS_SCRAMBLE)">Texas Scramble</button>
       </li>
     </ul>
-    <app-player-selector [courseSgn]='courseSgn()' [formatSgn]='formatSgn()'></app-player-selector>
+    @if (displaySgn()) {
+      <app-player-selector [courseSgn]='courseSgn()' [formatSgn]='formatSgn()'></app-player-selector>
+    }
       
     </div>
 </div>

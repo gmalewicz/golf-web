@@ -1,5 +1,6 @@
 import { getTestRound } from '@/_helpers/test.helper';
 import { teeTypes } from '@/_models/tee';
+import { Format } from '@/_models/format';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { RoundSummaryComponent } from './round-summary.component';
@@ -54,6 +55,23 @@ describe('RoundSummaryComponent', () => {
     component.round().player[0].roundDetails.ninesFull = 2;
     component.ngOnInit();
     expect(component).toBeTruthy();
+  });
+
+  it('should show only handicap columns for a texas scramble', () => {
+    const round = getTestRound();
+    round.format = Format.TEXAS_SCRAMBLE;
+    componentRef.setInput('round', round);
+    fixture.detectChanges();
+
+    const headers = Array.from(fixture.nativeElement.querySelectorAll('thead th'))
+      .map(th => (th as HTMLElement).textContent?.trim());
+    expect(headers).toEqual(['Player', 'HCP', 'Course HCP', 'HCP allowance', 'Playing HCP', 'Tee', 'CR', 'SR']);
+
+    // same team players share the playing HCP, the allowances follow the ordered handicaps
+    expect(component.texasPlayingHcp[0]).toBe(component.texasPlayingHcp[1]);
+    expect(component.texasPlayingHcp[2]).toBe(component.texasPlayingHcp[3]);
+    expect([component.texasAllowance[0], component.texasAllowance[1]]).toEqual([35, 15]);
+    expect(fixture.nativeElement.querySelectorAll('tbody tr:first-child td, tbody tr:first-child th').length).toBe(8);
   });
 
   afterAll(() => {

@@ -274,21 +274,7 @@ h1, h2, h3, h4, h5, h6,
 }
 
 h2, .h2 {
-  position: relative;
-  padding-bottom: 0.4rem;
   margin-bottom: 1rem;
-
-  // Short accent underline in brand green.
-  &::after {
-    content: '';
-    position: absolute;
-    left: 0;
-    bottom: 0;
-    width: 2.5rem;
-    height: 3px;
-    border-radius: 3px;
-    background: var(--golf-green-600);
-  }
 }
 
 a {
@@ -896,7 +882,10 @@ a {
   --bs-btn-active-color: var(--golf-flag);
 }
 
-.golf-red-bold {
+.golf-red-bold,
+.table .highlightHcp.golf-red-bold,
+.table .highlightHcp2.golf-red-bold,
+.table .highlightHcp3.golf-red-bold {
   color: var(--golf-flag);
   --bs-table-color-state: var(--golf-flag);
   font-weight: bold;
@@ -974,6 +963,13 @@ a {
   width: 4%;
   min-width: 36px;
   text-align: center;
+}
+
+// Table column that shrinks to its content: a long header wraps onto two lines
+// instead of keeping the whole column as wide as the title.
+.table > thead th.golf-col-narrow {
+  width: 1%;
+  white-space: normal;
 }
 
 .center {

@@ -1,6 +1,6 @@
 <div class="golf-theme">
   <h2 style="color: red" mat-dialog-title>Update player: {{nick}}</h2>
-  <mat-dialog-content [formGroup]="form" style="width: 260px;">
+  <mat-dialog-content [formGroup]="form" style="width: 260px; padding-bottom: 12px;">
 
     <mat-form-field>
       <mat-label>Player nick</mat-label>
@@ -42,11 +42,11 @@
     &nbsp;
     <mat-checkbox formControlName="male" (click)="maleClick()" onKeyDown="sexClick(false)">Male</mat-checkbox>
 
-    <mat-dialog-actions>
-      <button mat-raised-button color="primary" (click)="close()">Cancel</button>
-      &nbsp;
-      <button mat-raised-button color="primary" (click)="save()">Save</button>
-    </mat-dialog-actions>
-
   </mat-dialog-content>
+
+  <mat-dialog-actions align="center">
+    <button mat-raised-button color="primary" (click)="close()">Cancel</button>
+    &nbsp;
+    <button mat-raised-button color="primary" (click)="save()">Save</button>
+  </mat-dialog-actions>
 </div>
