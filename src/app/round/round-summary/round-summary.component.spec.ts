@@ -71,7 +71,7 @@ describe('RoundSummaryComponent', () => {
     expect(component.texasPlayingHcp[0]).toBe(component.texasPlayingHcp[1]);
     expect(component.texasPlayingHcp[2]).toBe(component.texasPlayingHcp[3]);
     expect([component.texasAllowance[0], component.texasAllowance[1]]).toEqual([35, 15]);
-    expect(fixture.nativeElement.querySelectorAll('tbody tr:first-child td, tbody tr:first-child th').length).toBe(8);
+    expect(fixture.nativeElement.querySelectorAll('tbody tr:first-child td, tbody tr:first-child th')).toHaveSize(8);
   });
 
   afterAll(() => {

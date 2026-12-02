@@ -95,9 +95,11 @@ export function calculateFbspTeamResults(strokes: (number | null | undefined)[][
   if (teamResults.length === 2) {
     for (let hole = 0; hole < HOLES; hole++) {
       const [first, second] = teamResults.map(teamInfo => teamInfo.holes[hole]);
-      const winner = first !== undefined && second !== undefined && first !== second
-        ? teamResults[first < second ? 0 : 1]
-        : undefined;
+      let winner: (typeof teamResults)[number] | undefined;
+
+      if (first !== undefined && second !== undefined && first !== second) {
+        winner = first < second ? teamResults[0] : teamResults[1];
+      }
 
       teamResults.filter(teamInfo => teamInfo !== winner)
         .forEach(teamInfo => teamInfo.players.forEach(player => counting[player][hole] = false));
