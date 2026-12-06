@@ -34,7 +34,5 @@ export interface TeamRound {
   courseId: number;
   // 16 means the ball has been picked up
   strokes: number[];
-  pats?: number[];
-  penalties?: number[];
   playerTees: TeamRoundPlayerTee[];
 }

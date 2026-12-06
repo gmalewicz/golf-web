@@ -2,7 +2,7 @@ import { TeeTimeParameters } from '../_models/teeTimeParameters';
 import { Tournament } from '@/tournament/_models/tournament';
 import { TournamentPlayer } from '@/tournament/_models/tournamentPlayer';
 import { Injectable, computed, signal } from '@angular/core';
-import { TeeTime, TeeTimeModification, TournamentResult, TournamentTeam } from '../_models';
+import { TeeTime, TeeTimeModification, TournamentResult, TournamentStatus, TournamentTeam } from '../_models';
 import { updateTeeTimes } from '../_helpers/common';
 import { tournamentTypeConfig } from '../_helpers/tournament-type.registry';
 
@@ -37,6 +37,8 @@ export class TournamentNavigationService {
   public teams = signal<TournamentTeam[] | undefined>(undefined);
   public teamsChecked = signal<boolean>(false);
   public teamsChanged = signal<boolean>(false);
+  // the draft cannot be edited while it is being finalized
+  public teamsLocked = signal<boolean>(false);
 
   init() {
     this.tournamentPlayers.set(undefined);
@@ -46,13 +48,21 @@ export class TournamentNavigationService {
     this.teams.set(undefined);
     this.teamsChecked.set(false);
     this.teamsChanged.set(false);
+    this.teamsLocked.set(false);
     this.modification = false;
     this.loadTeeTimesFlag = false;
   }
 
-  // marks the teams of the current tournament as finalized
-  setTeamsFinalized() {
-    this.tournament.update(tournament => ({ ...tournament, teamsFinalized: true }));
+  // marks the teams of the tournament as finalized unless another tournament is selected in the meantime
+  setTeamsFinalized(tournamentId: number | undefined) {
+    this.tournament.update(tournament =>
+      tournament?.id === tournamentId ? { ...tournament, teamsFinalized: true } : tournament);
+  }
+
+  // publishes a new tournament object (instead of mutating it) so the computed values depending on the status are recomputed
+  setTournamentClosed(tournamentId: number | undefined) {
+    this.tournament.update(tournament =>
+      tournament?.id === tournamentId ? { ...tournament, status: TournamentStatus.STATUS_CLOSE } : tournament);
   }
 
 }

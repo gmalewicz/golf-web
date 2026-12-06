@@ -943,6 +943,17 @@ a {
   height: 1px;
 }
 
+// Icon (or text) button without the default button look, e.g. the show / hide / delete actions in the results tables.
+.golf-icon-button {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  line-height: inherit;
+  cursor: pointer;
+}
+
 .golf-cell-button {
   display: block;
   width: 100%;

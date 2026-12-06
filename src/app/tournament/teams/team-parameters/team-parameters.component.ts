@@ -19,6 +19,9 @@ export class TeamParametersComponent {
 
   generate() {
 
+    if (this.navigationService.teamsLocked()) {
+      return;
+    }
     const players = this.navigationService.tournamentPlayers() ?? [];
     this.navigationService.teams.set(generateTeams(players, this.navigationService.tournament().teamSizeMode, this.assignment()));
     this.navigationService.teamsChanged.set(true);

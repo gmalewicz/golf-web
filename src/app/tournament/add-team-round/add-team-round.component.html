@@ -1,5 +1,15 @@
-<div [loading]="!display()" loadingSize="lg" loadingColor="text-success" style="min-height: 4rem">
-  @if (display()) {
+<div [loading]="!display() && !loadFailed()" loadingSize="lg" loadingColor="text-success" style="min-height: 4rem">
+  @if (loadFailed()) {
+    <div class="golf-red" id="teamRound-loadFailed" i18n="@@addTeamRnd-loadFailed">The data of the team round could not be loaded.</div>
+    <div style="display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 8px;">
+      <button type="button" class="btn btn-success golf-width-120" routerLink="/tournaments/tournamentResults" i18n="@@tour-cancel">
+        Cancel
+      </button>
+      <button id="teamRound-retry" type="button" class="btn btn-success golf-width-120" (click)="load()">
+        <span i18n="@@teams-retry">Retry</span>
+      </button>
+    </div>
+  } @else if (display()) {
     <h2>
       @if (roundId === undefined) {
         <span i18n="@@addTeamRnd-hdr">Add team round for tournament: {{tournament.name}}</span>
@@ -13,7 +23,7 @@
       <div class="col-auto">
         <mat-form-field>
           <mat-label i18n="@@addTeamRnd-team">team</mat-label>
-          <mat-select id="teamDropDown" [value]="teamId()" [disabled]="roundId !== undefined" (selectionChange)="onTeamChange($event.value)">
+          <mat-select id="teamDropDown" [value]="teamId()" [disabled]="roundId !== undefined || submitted()" (selectionChange)="onTeamChange($event.value)">
             @for (team of teams(); track team.id) {
               <mat-option [value]="team.id">{{teamLabel(team)}}</mat-option>
             }
@@ -24,7 +34,7 @@
         <div class="col-auto">
           <mat-form-field>
             <mat-label>{{player.nick}} - tee</mat-label>
-            <mat-select [value]="playerTees()[player.playerId]" (selectionChange)="onTeeChange(player.playerId, $event.value)">
+            <mat-select [value]="playerTees()[player.playerId]" [disabled]="submitted()" (selectionChange)="onTeeChange(player.playerId, $event.value)">
               @for (tee of teeOptions(player.playerId); track tee.id) {
                 <mat-option [value]="tee.id">{{tee.tee}}</mat-option>
               }
@@ -66,7 +76,7 @@
             <th scope="row" class="w-15" i18n="@@addTeamRnd-score">Team score</th>
             @for (i of 9 | range; track i) {
               <th scope="col" class="w-5">
-                <input #box [id]="'hl' + i" type="text" [value]="score()[i]" maxlength="2" size="1" class="input"
+                <input #box [id]="'hl' + i" type="text" [value]="score()[i]" [disabled]="submitted()" maxlength="2" size="1" class="input"
                   (input)="onKey(box, i)" [appAutoTab]="'hl' + (i + 1)"/>
               </th>
             }
@@ -75,7 +85,7 @@
             </th>
             @for (i of 9 | range; track i) {
               <th scope="col" class="w-5">
-                <input #box [id]="'hl' + (i + 9)" type="text" [value]="score()[i + 9]" maxlength="2" size="1" class="input"
+                <input #box [id]="'hl' + (i + 9)" type="text" [value]="score()[i + 9]" [disabled]="submitted()" maxlength="2" size="1" class="input"
                   (input)="onKey(box, i + 9)" [appAutoTab]="'hl' + (i + 10)"/>
               </th>
             }
@@ -93,7 +103,7 @@
       <button type="button" class="btn btn-success golf-width-120" routerLink="/tournaments/tournamentResults" i18n="@@tour-cancel">
         Cancel
       </button>
-      <button type="button" class="btn btn-success btn-clear golf-width-120" (click)="clear()" i18n="@@addRound-clear">
+      <button type="button" class="btn btn-success btn-clear golf-width-120" [disabled]="submitted()" (click)="clear()" i18n="@@addRound-clear">
         Clear
       </button>
       <button id="teamRound-submit" type="button" class="btn btn-success btn-submit golf-width-120" [loading]="submitted()"

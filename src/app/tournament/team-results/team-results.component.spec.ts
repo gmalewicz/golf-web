@@ -2,12 +2,12 @@ import { ComponentFixture, TestBed, fakeAsync, flushMicrotasks } from '@angular/
 import { HTTP_INTERCEPTORS, provideHttpClient, withInterceptorsFromDi, withXhr } from '@angular/common/http';
 import { MatDialog } from '@angular/material/dialog';
 import { provideRouter } from '@angular/router';
-import { of } from 'rxjs';
+import { Subject, of } from 'rxjs';
 import { AlertService, AuthenticationService } from '@/_services';
 import { alertServiceStub, authenticationServiceStub, MatDialogMock } from '@/_helpers/test.helper';
 import { MimicBackendTournamentInterceptor } from '../_helpers/MimicBackendTournamentInterceptor';
 import { TournamentHttpService, TournamentNavigationService } from '../_services';
-import { TeamSizeMode, TournamentResult, TournamentStatus, TournamentType } from '../_models';
+import { TeamSizeMode, TournamentResult, TournamentRound, TournamentStatus, TournamentType } from '../_models';
 import { TeamResultsComponent } from './team-results.component';
 
 describe('TeamResultsComponent', () => {
@@ -85,6 +85,90 @@ describe('TeamResultsComponent', () => {
     component.hideRounds(firstResult);
     fixture.detectChanges();
     expect(fixture.nativeElement.querySelector('app-team-player-results')).toBeNull();
+  });
+
+  it('should track the loading of the rounds of each result independently', () => {
+    const httpService = TestBed.inject(TournamentHttpService);
+    const first = new Subject<TournamentRound[]>();
+    const second = new Subject<TournamentRound[]>();
+    const spy = spyOn(httpService, 'getTournamentResultRounds').and.returnValues(first, second);
+    const [firstResult, secondResult] = navigationService.tournamentResults();
+
+    component.showRounds(firstResult);
+    component.showRounds(secondResult);
+    // a second click on a result that is loading does not send another request
+    component.showRounds(firstResult);
+    expect(spy).toHaveBeenCalledTimes(2);
+    expect([...component.loadingRounds()]).toEqual([1, 2]);
+
+    first.next([]);
+    first.complete();
+    expect([...component.loadingRounds()]).toEqual([2]);
+
+    second.error(new Error('unavailable'));
+    expect(component.loadingRounds().size).toBe(0);
+  });
+
+  it('should name the icon-only actions of the team rounds', () => {
+    const httpService = TestBed.inject(TournamentHttpService);
+    spyOn(httpService, 'getTournamentResultRounds').and.returnValue(of([
+      { id: 1, courseName: 'Test course', scrDiff: 0, stbGross: 0, stbNet: 0, strokesBrutto: 90, strokesNetto: 83,
+        strokes: true, roundId: 5, playingHcp: 7, hcp: 6.5, courseHcp: 7 }
+    ]));
+
+    component.showRounds(navigationService.tournamentResults()[0]);
+    fixture.detectChanges();
+
+    const labels = Array.from<HTMLElement>(fixture.nativeElement.querySelectorAll('app-team-player-results fa-icon[role="button"]'))
+      .map(icon => icon.getAttribute('aria-label'));
+    expect(labels).toEqual(['Show round 1', 'Edit round 1', 'Delete round 1']);
+  });
+
+  it('should hide the round actions of a team round without a round id', () => {
+    const httpService = TestBed.inject(TournamentHttpService);
+    spyOn(httpService, 'getTournamentResultRounds').and.returnValue(of([
+      { id: 1, courseName: 'Test course', scrDiff: 0, stbGross: 0, stbNet: 0, strokesBrutto: 90, strokesNetto: 83,
+        strokes: true, playingHcp: 7, hcp: 6.5, courseHcp: 7 }
+    ]));
+
+    component.showRounds(navigationService.tournamentResults()[0]);
+    fixture.detectChanges();
+
+    expect(fixture.nativeElement.querySelector('app-team-player-results').textContent).toContain('Test course');
+    expect(fixture.nativeElement.querySelectorAll('app-team-player-results fa-icon[role="button"]').length).toBe(0);
+  });
+
+  it('should hide the owner actions of the results and rounds when the tournament is closed', () => {
+    const httpService = TestBed.inject(TournamentHttpService);
+    spyOn(httpService, 'getTournamentResultRounds').and.returnValue(of([
+      { id: 1, courseName: 'Test course', scrDiff: 0, stbGross: 0, stbNet: 0, strokesBrutto: 90, strokesNetto: 83,
+        strokes: true, roundId: 5, playingHcp: 7, hcp: 6.5, courseHcp: 7 }
+    ]));
+    component.showRounds(navigationService.tournamentResults()[0]);
+    fixture.detectChanges();
+    const ownerActions = () => fixture.nativeElement.querySelectorAll('#team-results-tbl button[aria-label^="Delete"], app-team-player-results fa-icon[aria-label^="Edit"]').length;
+    expect(ownerActions()).toBe(5);
+
+    navigationService.setTournamentClosed(1);
+    fixture.detectChanges();
+
+    expect(component.ownerOfOpenTournament()).toBeFalse();
+    expect(ownerActions()).toBe(0);
+    expect(navigationService.tournament().status).toBe(TournamentStatus.STATUS_CLOSE);
+  });
+
+  it('should expose the row actions as buttons named after the team', () => {
+    const httpService = TestBed.inject(TournamentHttpService);
+    spyOn(httpService, 'getTournamentResultRounds').and.returnValue(of([]));
+    const labels = () => Array.from<HTMLButtonElement>(fixture.nativeElement.querySelectorAll('#team-results-tbl tbody tr:first-child button'))
+      .map(button => button.getAttribute('aria-label'));
+
+    expect(fixture.nativeElement.querySelectorAll('#team-results-tbl [role="button"]').length).toBe(0);
+    expect(labels()).toEqual(['Show the rounds of the team Greg/Gosia', 'Delete the result of the team Greg/Gosia']);
+
+    fixture.nativeElement.querySelector('#team-results-tbl tbody tr:first-child button').click();
+    fixture.detectChanges();
+    expect(labels()).toEqual(['Hide the rounds of the team Greg/Gosia', 'Delete the result of the team Greg/Gosia']);
   });
 
   it('should delete a team result after confirmation', fakeAsync(() => {

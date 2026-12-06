@@ -179,8 +179,34 @@ export function teamLabel(team: TournamentTeam | undefined): string {
 }
 
 /**
- * Places of the results sorted by the backend; results with the same Strokes Net in the same group (with or without
- * a counting round, below the number of best rounds) share the place.
+ * Ranking order of the team results, the same as on the backend: teams with a counting round first; for
+ * bestRounds > 0 the teams that played at least bestRounds rounds first; then Strokes Net ascending and more played
+ * rounds. Teams below bestRounds are ordered by played rounds first. The input list is not modified.
+ */
+export function sortTeamResults(results: TournamentResult[], bestRounds: number | undefined): TournamentResult[] {
+
+  const limit = bestRounds ?? 0;
+  const incomplete = (result: TournamentResult) => limit > 0 && result.playedRounds < limit;
+
+  return [...results].sort((r1, r2) => {
+    const noStroke = Number(r1.strokeRounds === 0) - Number(r2.strokeRounds === 0);
+    if (noStroke !== 0) {
+      return noStroke;
+    }
+    const belowLimit = Number(incomplete(r1)) - Number(incomplete(r2));
+    if (belowLimit !== 0) {
+      return belowLimit;
+    }
+    if (incomplete(r1)) {
+      return r2.playedRounds - r1.playedRounds || r1.strokesNetto - r2.strokesNetto;
+    }
+    return r1.strokesNetto - r2.strokesNetto || r2.playedRounds - r1.playedRounds;
+  });
+}
+
+/**
+ * Places of the results in the ranking order (see sortTeamResults); results with the same Strokes Net in the same
+ * group (with or without a counting round, below the number of best rounds) share the place.
  */
 export function resultPlaces(results: TournamentResult[], bestRounds: number | undefined): number[] {
 

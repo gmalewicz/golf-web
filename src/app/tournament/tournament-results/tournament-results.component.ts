@@ -4,7 +4,7 @@ import { faSearchPlus, faSearchMinus, IconDefinition, faMinusCircle } from '@for
 import { Router, RouterModule } from '@angular/router';
 import { TournamentHttpService, TournamentNavigationService } from '../_services';
 import { map, mergeMap, tap } from 'rxjs/operators';
-import { TeamSizeMode, TournamentPlayer, TournamentResult, TournamentRound, TournamentStatus } from '../_models';
+import { TeamSizeMode, TournamentPlayer, TournamentResult, TournamentRound } from '../_models';
 import { MatDialog } from '@angular/material/dialog';
 import { ConfirmationDialogComponent } from '@/confirmation-dialog/confirmation-dialog.component';
 import { CommonModule } from '@angular/common';
@@ -210,9 +210,10 @@ export class TournamentResultsComponent implements OnInit {
     dialogRef.afterClosed().subscribe(result => {
       if (result) {
         this.loadingClose = true;
-        this.tournamentHttpService.closeTournament(this.navigationService.tournament().id!).pipe(tap(
+        const tournamentId = this.navigationService.tournament().id!;
+        this.tournamentHttpService.closeTournament(tournamentId).pipe(tap(
           () => {
-            this.navigationService.tournament().status = TournamentStatus.STATUS_CLOSE;
+            this.navigationService.setTournamentClosed(tournamentId);
             this.alertService.success($localize`:@@tourRunds-CloseMsg:Tournament successfully closed`, false);
             this.loadingClose = false;
           })

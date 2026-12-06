@@ -42,6 +42,9 @@ export class TeamModificationComponent {
 
   selectPlayer(playerId: number) {
 
+    if (this.navigationService.teamsLocked()) {
+      return;
+    }
     const selected = this.selected();
 
     if (selected === undefined) {
@@ -59,6 +62,9 @@ export class TeamModificationComponent {
 
   selectTeam(teamNumber: number) {
 
+    if (this.navigationService.teamsLocked()) {
+      return;
+    }
     const selected = this.selected();
     if (selected === undefined) {
       return;

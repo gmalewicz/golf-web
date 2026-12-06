@@ -19,10 +19,12 @@
         <td>
           @if (tournamentRound.roundId) {
             <fa-icon [icon]="faSearchPlus" class="golf-green" data-html2canvas-ignore="true" role="button" tabindex="0"
+              [attr.aria-label]="showRoundLabel(j + 1)"
               (click)="showRound(tournamentRound.roundId)" (keydown.enter)="showRound(tournamentRound.roundId)"></fa-icon>
             &nbsp;
             @if (ownerOfOpenTournament()) {
               <fa-icon [icon]="faPencil" class="golf-green" data-html2canvas-ignore="true" role="button" tabindex="0"
+                [attr.aria-label]="editRoundLabel(j + 1)"
                 (click)="editRound(tournamentRound)" (keydown.enter)="editRound(tournamentRound)"></fa-icon>
               &nbsp;
             }
@@ -40,8 +42,11 @@
         }
         @if (ownerOfOpenTournament()) {
           <td>
-            <fa-icon [icon]="faMinusCircle" class="golf-green" data-html2canvas-ignore="true" role="button" tabindex="0"
-              (click)="deleteRound(tournamentRound.roundId!)" (keydown.enter)="deleteRound(tournamentRound.roundId!)"></fa-icon>
+            @if (tournamentRound.roundId) {
+              <fa-icon [icon]="faMinusCircle" class="golf-green" data-html2canvas-ignore="true" role="button" tabindex="0"
+                [attr.aria-label]="deleteRoundLabel(j + 1)"
+                (click)="deleteRound(tournamentRound.roundId)" (keydown.enter)="deleteRound(tournamentRound.roundId)"></fa-icon>
+            }
           </td>
         }
       </tr>

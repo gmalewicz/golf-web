@@ -7,7 +7,7 @@
     </mat-select>
   </mat-form-field>
   <button id="teams-generate" type="button" class="btn btn-success golf-width-160" (click)="generate()"
-    [disabled]="(navigationService.tournamentPlayers()?.length ?? 0) === 0">
+    [disabled]="navigationService.teamsLocked() || (navigationService.tournamentPlayers()?.length ?? 0) === 0">
     <span i18n="@@teams-generate">Generate Teams</span>
   </button>
 </div>

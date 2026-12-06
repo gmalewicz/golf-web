@@ -1,4 +1,9 @@
-@if (mode() === undefined) {
+@if (loadFailed()) {
+  <div class="golf-red" id="teams-loadFailed" i18n="@@teams-loadFailed">The teams could not be loaded.</div>
+  <button id="teams-retry" type="button" class="btn btn-success golf-width-120 mt-2" (click)="load()">
+    <span i18n="@@teams-retry">Retry</span>
+  </button>
+} @else if (mode() === undefined) {
   <div [loading]="true" loadingSize="lg" loadingColor="text-success" style="min-height: 4rem"></div>
 } @else if (mode() === MODE_OWNER_DRAFT) {
   <app-team-parameters/>
@@ -20,15 +25,15 @@
   <br/>
   <div style="display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 8px;">
     <button id="teams-save" type="button" class="btn btn-success golf-width-160" [loading]="saveInProgress()"
-      [disabled]="saveInProgress()" (click)="saveTeams()">
+      [disabled]="mutationInProgress()" (click)="saveTeams()">
       <span i18n="@@teams-save">Save Teams</span>
     </button>
     <button id="teams-finalize" type="button" class="btn btn-success golf-width-160" [loading]="finalizeInProgress()"
-      [disabled]="finalizeInProgress() || !validation().valid" (click)="finalizeTeams()">
+      [disabled]="mutationInProgress() || !validation().valid" (click)="finalizeTeams()">
       <span i18n="@@teams-finalize">Finalize Teams</span>
     </button>
     <button id="teams-delete" type="button" class="btn btn-success golf-width-160" [loading]="deleteInProgress()"
-      [disabled]="deleteInProgress()" (click)="deleteTeams()">
+      [disabled]="mutationInProgress()" (click)="deleteTeams()">
       <span i18n="@@teams-delete">Delete Teams</span>
     </button>
   </div>

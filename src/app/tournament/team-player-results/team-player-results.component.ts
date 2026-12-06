@@ -37,6 +37,18 @@ export class TeamPlayerResultsComponent {
     this.navigationService.tournament().player?.id === this.authenticationService.currentPlayerValue?.id &&
     this.navigationService.tournament().status === TournamentStatus.STATUS_OPEN);
 
+  showRoundLabel(no: number): string {
+    return $localize`:@@teamRes-showRound:Show round ${no}:no:`;
+  }
+
+  editRoundLabel(no: number): string {
+    return $localize`:@@teamRes-editRound:Edit round ${no}:no:`;
+  }
+
+  deleteRoundLabel(no: number): string {
+    return $localize`:@@teamRes-deleteRound:Delete round ${no}:no:`;
+  }
+
   showRound(roundId: number) {
 
     this.tournamentHttpService.getRound(roundId).pipe(

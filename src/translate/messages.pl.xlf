@@ -4768,6 +4768,14 @@
           <context context-type="linenumber">66,68</context>
         </context-group>
       </trans-unit>
+      <trans-unit id="addTeamRnd-loadFailed" datatype="html">
+        <source>The data of the team round could not be loaded.</source>
+        <target>Nie udało się załadować danych rundy drużyny.</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/tournament/add-team-round/add-team-round.component.html</context>
+          <context context-type="linenumber">3</context>
+        </context-group>
+      </trans-unit>
       <trans-unit id="addTeamRnd-save" datatype="html">
         <source>Save</source>
         <target>Zapisz</target>
@@ -5088,6 +5096,22 @@
           <context context-type="linenumber">37,41</context>
         </context-group>
       </trans-unit>
+      <trans-unit id="teams-loadFailed" datatype="html">
+        <source>The teams could not be loaded.</source>
+        <target>Nie udało się załadować drużyn.</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/tournament/teams/teams/teams.component.html</context>
+          <context context-type="linenumber">2</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="teams-retry" datatype="html">
+        <source>Retry</source>
+        <target>Ponów</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/tournament/teams/teams/teams.component.html</context>
+          <context context-type="linenumber">4</context>
+        </context-group>
+      </trans-unit>
       <trans-unit id="teams-notDefined" datatype="html">
         <source>Teams have not been defined yet</source>
         <target>Drużyny nie zostały jeszcze zdefiniowane</target>
@@ -5166,6 +5190,54 @@
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/tournament/tournament-rounds/tournament-rounds.component.ts</context>
           <context context-type="linenumber">71</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="teamRes-showRounds" datatype="html">
+        <source>Show the rounds of the team <x id="team" equiv-text="team"/></source>
+        <target>Pokaż rundy drużyny <x id="team" equiv-text="team"/></target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/tournament/team-results/team-results.component.ts</context>
+          <context context-type="linenumber">54</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="teamRes-hideRounds" datatype="html">
+        <source>Hide the rounds of the team <x id="team" equiv-text="team"/></source>
+        <target>Ukryj rundy drużyny <x id="team" equiv-text="team"/></target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/tournament/team-results/team-results.component.ts</context>
+          <context context-type="linenumber">59</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="teamRes-deleteResult" datatype="html">
+        <source>Delete the result of the team <x id="team" equiv-text="team"/></source>
+        <target>Usuń wynik drużyny <x id="team" equiv-text="team"/></target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/tournament/team-results/team-results.component.ts</context>
+          <context context-type="linenumber">64</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="teamRes-showRound" datatype="html">
+        <source>Show round <x id="no" equiv-text="no"/></source>
+        <target>Pokaż rundę <x id="no" equiv-text="no"/></target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/tournament/team-player-results/team-player-results.component.ts</context>
+          <context context-type="linenumber">44</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="teamRes-editRound" datatype="html">
+        <source>Edit round <x id="no" equiv-text="no"/></source>
+        <target>Edytuj rundę <x id="no" equiv-text="no"/></target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/tournament/team-player-results/team-player-results.component.ts</context>
+          <context context-type="linenumber">48</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="teamRes-deleteRound" datatype="html">
+        <source>Delete round <x id="no" equiv-text="no"/></source>
+        <target>Usuń rundę <x id="no" equiv-text="no"/></target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/tournament/team-player-results/team-player-results.component.ts</context>
+          <context context-type="linenumber">52</context>
         </context-group>
       </trans-unit>
       <trans-unit id="tour-type" datatype="html">

@@ -4,17 +4,17 @@ import { NgClass } from '@angular/common';
 import { MatDialog } from '@angular/material/dialog';
 import { FontAwesomeModule } from '@fortawesome/angular-fontawesome';
 import { faMinusCircle, faSearchMinus, faSearchPlus } from '@fortawesome/free-solid-svg-icons';
-import { firstValueFrom, map, mergeMap, tap } from 'rxjs';
+import { finalize, firstValueFrom, map, mergeMap, tap } from 'rxjs';
 import { AlertService, AuthenticationService } from '@/_services';
 import { ConfirmationDialogComponent } from '@/confirmation-dialog/confirmation-dialog.component';
 import { TournamentHttpService, TournamentNavigationService } from '../_services';
 import { TournamentResult, TournamentRound, TournamentStatus } from '../_models';
-import { resultPlaces, teamLabel } from '../_helpers/teams';
+import { resultPlaces, sortTeamResults, teamLabel } from '../_helpers/teams';
 import { TeamPlayerResultsComponent } from '../team-player-results/team-player-results.component';
 
 /**
- * Results of a team tournament (Texas Scramble): place, team, Strokes Net and played rounds. The results are sorted
- * by the backend.
+ * Results of a team tournament (Texas Scramble): place, team, Strokes Net and played rounds. The results are shown
+ * in the ranking order, teams without a stroke round last, whatever the order of the shared results list is.
  */
 @Component({
   selector: 'app-team-results',
@@ -36,7 +36,8 @@ export class TeamResultsComponent {
   readonly faSearchMinus = faSearchMinus;
   readonly faMinusCircle = faMinusCircle;
 
-  readonly results = computed(() => this.navigationService.tournamentResults() ?? []);
+  readonly results = computed(() =>
+    sortTeamResults(this.navigationService.tournamentResults() ?? [], this.navigationService.tournament().bestRounds));
   readonly places = computed(() => resultPlaces(this.results(), this.navigationService.tournament().bestRounds));
   readonly ownerOfOpenTournament = computed(() =>
     this.navigationService.tournament().player?.id === this.authenticationService.currentPlayerValue?.id &&
@@ -44,9 +45,25 @@ export class TeamResultsComponent {
 
   // displayed rounds per result id
   readonly rounds = signal<Record<number, TournamentRound[]>>({});
-  readonly loadingRounds = signal<number | undefined>(undefined);
+  // ids of the results whose rounds are being loaded, each request clears only its own result
+  readonly loadingRounds = signal<ReadonlySet<number>>(new Set());
 
   readonly teamLabel = teamLabel;
+
+  showRoundsLabel(result: TournamentResult): string {
+    const team = teamLabel(result.team);
+    return $localize`:@@teamRes-showRounds:Show the rounds of the team ${team}:team:`;
+  }
+
+  hideRoundsLabel(result: TournamentResult): string {
+    const team = teamLabel(result.team);
+    return $localize`:@@teamRes-hideRounds:Hide the rounds of the team ${team}:team:`;
+  }
+
+  deleteResultLabel(result: TournamentResult): string {
+    const team = teamLabel(result.team);
+    return $localize`:@@teamRes-deleteResult:Delete the result of the team ${team}:team:`;
+  }
 
   placeClass(idx: number): Record<string, boolean> {
     const place = this.places()[idx];
@@ -55,14 +72,22 @@ export class TeamResultsComponent {
 
   showRounds(result: TournamentResult) {
 
-    this.loadingRounds.set(result.id);
-    this.tournamentHttpService.getTournamentResultRounds(result.id!).pipe(
-      tap(rounds => {
-        this.rounds.update(current => ({ ...current, [result.id!]: rounds }));
-        this.loadingRounds.set(undefined);
-      }),
+    const resultId = result.id!;
+    if (this.loadingRounds().has(resultId)) {
+      return;
+    }
+
+    this.loadingRounds.update(ids => new Set(ids).add(resultId));
+    this.tournamentHttpService.getTournamentResultRounds(resultId).pipe(
+      tap(rounds => this.rounds.update(current => ({ ...current, [resultId]: rounds }))),
+      finalize(() => this.loadingRounds.update(ids => {
+        const remaining = new Set(ids);
+        remaining.delete(resultId);
+        return remaining;
+      })),
       takeUntilDestroyed(this.destroyRef)
-    ).subscribe();
+    // the failure is reported by the HTTP layer, finalize clears the spinner
+    ).subscribe({ error: () => undefined });
   }
 
   hideRounds(result: TournamentResult) {

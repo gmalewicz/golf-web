@@ -2,12 +2,12 @@ import { ComponentFixture, TestBed, fakeAsync, flushMicrotasks } from '@angular/
 import { HTTP_INTERCEPTORS, provideHttpClient, withInterceptorsFromDi, withXhr } from '@angular/common/http';
 import { MatDialog } from '@angular/material/dialog';
 import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
-import { of, throwError } from 'rxjs';
+import { Subject, of, throwError } from 'rxjs';
 import { AlertService, AuthenticationService } from '@/_services';
 import { alertServiceStub, authenticationServiceStub, MatDialogMock } from '@/_helpers/test.helper';
 import { MimicBackendTournamentInterceptor } from '../../_helpers/MimicBackendTournamentInterceptor';
 import { TournamentHttpService, TournamentNavigationService } from '../../_services';
-import { TeamSizeMode, TournamentPlayer, TournamentTeam, TournamentType } from '../../_models';
+import { TeamSizeMode, TournamentPlayer, TournamentTeam, TournamentTeams, TournamentType } from '../../_models';
 import { TeamsComponent } from './teams.component';
 
 describe('TeamsComponent', () => {
@@ -68,6 +68,47 @@ describe('TeamsComponent', () => {
     expect(navigationService.tournament().teamsFinalized).toBeTrue();
     expect(fixture.nativeElement.querySelector('#teams-preview-tbl')).toBeTruthy();
     expect(fixture.nativeElement.querySelector('#teams-finalize')).toBeNull();
+  });
+
+  it('should leave the loading state on a failed load and load again on retry', () => {
+    navigationService.init();
+    navigationService.tournament.set({ id: 1, name: 'test', startDate: '2026/06/01', endDate: '2026/06/30', bestRounds: 0,
+      player: { id: 1 }, type: TournamentType.TEXAS_SCRAMBLE, teamSizeMode: TeamSizeMode.TWO, teamsFinalized: false });
+    spyOn(httpService, 'getTeams').and.returnValues(
+      throwError(() => new Error('unavailable')),
+      of({ finalized: false, teamSizeMode: TeamSizeMode.TWO, teams }));
+    spyOn(httpService, 'getTournamentPlayers').and.returnValue(of(players));
+    fixture = TestBed.createComponent(TeamsComponent);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
+
+    expect(component.loadFailed()).toBeTrue();
+    expect(fixture.nativeElement.querySelector('#teams-loadFailed')).toBeTruthy();
+
+    fixture.nativeElement.querySelector('#teams-retry').click();
+    fixture.detectChanges();
+
+    expect(component.loadFailed()).toBeFalse();
+    expect(component.mode()).toBe(component.MODE_OWNER_DRAFT);
+    expect(fixture.nativeElement.querySelector('#teams-tbl')).toBeTruthy();
+  });
+
+  it('should not write a late response into the navigation state after the component is destroyed', () => {
+    navigationService.init();
+    navigationService.tournament.set({ id: 1, name: 'test', startDate: '2026/06/01', endDate: '2026/06/30', bestRounds: 0,
+      player: { id: 1 }, type: TournamentType.TEXAS_SCRAMBLE, teamSizeMode: TeamSizeMode.TWO, teamsFinalized: false });
+    const teamsResponse = new Subject<TournamentTeams>();
+    spyOn(httpService, 'getTeams').and.returnValue(teamsResponse);
+    spyOn(httpService, 'getTournamentPlayers').and.returnValue(of(players));
+    fixture = TestBed.createComponent(TeamsComponent);
+    fixture.detectChanges();
+
+    fixture.destroy();
+    teamsResponse.next({ finalized: false, teamSizeMode: TeamSizeMode.TWO, teams });
+    teamsResponse.complete();
+
+    expect(navigationService.teams()).toBeUndefined();
+    expect(navigationService.tournamentPlayers()).toBeUndefined();
   });
 
   it('should show the editor to the owner before finalization', () => {
@@ -140,6 +181,71 @@ describe('TeamsComponent', () => {
     expect(component.mode()).toBe(component.MODE_OWNER_DRAFT);
     expect(component.finalizeInProgress()).toBeFalse();
   }));
+
+  it('should keep the draft marked as changed when it was edited while the save was in progress', () => {
+    setup(1, false);
+    navigationService.teamsChanged.set(true);
+    const response = new Subject<void>();
+    spyOn(httpService, 'saveTeams').and.returnValue(response);
+
+    component.saveTeams();
+    navigationService.teams.set([{ teamNumber: 1, players: [{ playerId: 1, nick: 'Greg' }] }]);
+    navigationService.teamsChanged.set(true);
+    response.next();
+    response.complete();
+
+    expect(navigationService.teamsChanged()).toBeTrue();
+  });
+
+  it('should freeze the draft while the teams are being finalized', fakeAsync(() => {
+    setup(1, false);
+    const response = new Subject<void>();
+    spyOn(httpService, 'finalizeTeams').and.returnValue(response);
+    dialog.setRetVal(true);
+
+    component.finalizeTeams();
+    flushMicrotasks();
+    expect(navigationService.teamsLocked()).toBeTrue();
+
+    response.next();
+    response.complete();
+    flushMicrotasks();
+    expect(navigationService.teamsLocked()).toBeFalse();
+    expect(component.mode()).toBe(component.MODE_OWNER_FINALIZED);
+  }));
+
+  it('should not mark another tournament as finalized when it was selected during the finalization', fakeAsync(() => {
+    setup(1, false);
+    const response = new Subject<void>();
+    spyOn(httpService, 'finalizeTeams').and.returnValue(response);
+    dialog.setRetVal(true);
+
+    component.finalizeTeams();
+    flushMicrotasks();
+    navigationService.tournament.update(tournament => ({ ...tournament, id: 2 }));
+    response.next();
+    response.complete();
+    flushMicrotasks();
+
+    expect(navigationService.tournament().id).toBe(2);
+    expect(navigationService.tournament().teamsFinalized).toBeFalsy();
+  }));
+
+  it('should disable Save, Finalize and Delete while any of them is in progress', () => {
+    setup(1, false);
+    const buttons = () => ['#teams-save', '#teams-finalize', '#teams-delete']
+      .map(id => fixture.nativeElement.querySelector(id).disabled);
+    expect(buttons()).toEqual([false, false, false]);
+
+    component.saveInProgress.set(true);
+    fixture.detectChanges();
+    expect(buttons()).toEqual([true, true, true]);
+
+    component.saveInProgress.set(false);
+    component.deleteInProgress.set(true);
+    fixture.detectChanges();
+    expect(buttons()).toEqual([true, true, true]);
+  });
 
   it('should save and delete the teams', fakeAsync(() => {
     setup(1, false);

@@ -1,4 +1,5 @@
-import { ChangeDetectionStrategy, Component, OnInit, computed, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, DestroyRef, OnInit, computed, inject, signal } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { MatDialog } from '@angular/material/dialog';
 import { Observable, firstValueFrom, forkJoin, map, mergeMap, of, switchMap, tap } from 'rxjs';
 import { AlertService, AuthenticationService } from '@/_services';
@@ -22,6 +23,7 @@ export class TeamsComponent implements OnInit {
   private readonly authenticationService = inject(AuthenticationService);
   private readonly alertService = inject(AlertService);
   private readonly dialog = inject(MatDialog);
+  private readonly destroyRef = inject(DestroyRef);
   readonly navigationService = inject(TournamentNavigationService);
 
   readonly MODE_PLAYER_NOT_FINALIZED = 0;
@@ -30,18 +32,27 @@ export class TeamsComponent implements OnInit {
   readonly MODE_OWNER_FINALIZED = 3;
 
   readonly mode = signal<number | undefined>(undefined);
+  readonly loadFailed = signal(false);
   readonly saveInProgress = signal(false);
   readonly finalizeInProgress = signal(false);
   readonly deleteInProgress = signal(false);
+  // any of the mutations of the teams is running
+  readonly mutationInProgress = computed(() => this.saveInProgress() || this.finalizeInProgress() || this.deleteInProgress());
 
   readonly validation = computed(() => validateTeams(this.navigationService.teams() ?? [],
                                                      this.navigationService.tournamentPlayers() ?? [],
                                                      this.navigationService.tournament().teamSizeMode));
 
   ngOnInit(): void {
+    this.load();
+  }
+
+  // also the retry action of a failed load
+  load() {
 
     const tournamentId = this.navigationService.tournament().id!;
 
+    this.loadFailed.set(false);
     forkJoin([this.tournamentHttpService.getTeams(tournamentId),
               this.tournamentHttpService.getTournamentPlayers(tournamentId)]).pipe(
       tap(([teams, players]) => {
@@ -49,11 +60,13 @@ export class TeamsComponent implements OnInit {
         this.navigationService.teams.set(this.mergeDraft(teams, players));
         this.navigationService.teamsChecked.set(true);
         if (teams.finalized && !this.navigationService.tournament().teamsFinalized) {
-          this.navigationService.setTeamsFinalized();
+          this.navigationService.setTeamsFinalized(tournamentId);
         }
         this.setUpMode(teams.finalized);
-      })
-    ).subscribe();
+      }),
+      // a response arriving after the component is gone must not write into the shared state
+      takeUntilDestroyed(this.destroyRef)
+    ).subscribe({ error: () => this.loadFailed.set(true) });
   }
 
   // a draft not saved yet is kept, players removed from the tournament are removed from it
@@ -83,9 +96,15 @@ export class TeamsComponent implements OnInit {
     }
   }
 
+  // the draft is marked as saved only when it has not been edited since the request was sent
   private save$(): Observable<void> {
-    return this.tournamentHttpService.saveTeams(this.navigationService.tournament().id!, this.navigationService.teams() ?? [])
-      .pipe(tap(() => this.navigationService.teamsChanged.set(false)));
+    const draft = this.navigationService.teams() ?? [];
+    return this.tournamentHttpService.saveTeams(this.navigationService.tournament().id!, draft)
+      .pipe(tap(() => {
+        if ((this.navigationService.teams() ?? []) === draft) {
+          this.navigationService.teamsChanged.set(false);
+        }
+      }));
   }
 
   saveTeams() {
@@ -113,23 +132,29 @@ export class TeamsComponent implements OnInit {
     dialogRef.afterClosed()
       .pipe(
         mergeMap((result: boolean) => {
-          if (!result) {
-            return Promise.resolve(false);
+          // the draft may have been edited while the dialog was open
+          if (!result || !this.validation().valid) {
+            return Promise.resolve(undefined);
           }
+          // freeze the draft until the finalization ends
+          const tournamentId = this.navigationService.tournament().id!;
+          this.navigationService.teamsLocked.set(true);
           this.finalizeInProgress.set(true);
           const save$ = this.navigationService.teamsChanged() ? this.save$() : of(undefined);
           return firstValueFrom(save$.pipe(
-            switchMap(() => this.tournamentHttpService.finalizeTeams(this.navigationService.tournament().id!)),
-            map(() => true)
+            switchMap(() => this.tournamentHttpService.finalizeTeams(tournamentId)),
+            map(() => tournamentId)
           )).catch(() => {
+            this.navigationService.teamsLocked.set(false);
             this.finalizeInProgress.set(false);
-            return false;
+            return undefined;
           });
         })
-      ).subscribe((status: boolean) => {
-        if (status) {
-          this.navigationService.setTeamsFinalized();
+      ).subscribe((finalizedId: number | undefined) => {
+        if (finalizedId !== undefined) {
+          this.navigationService.setTeamsFinalized(finalizedId);
           this.mode.set(this.MODE_OWNER_FINALIZED);
+          this.navigationService.teamsLocked.set(false);
           this.finalizeInProgress.set(false);
           this.alertService.success($localize`:@@teams-finalizeMsg:Teams successfully finalized`, false);
         }

@@ -2,13 +2,13 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { HTTP_INTERCEPTORS, provideHttpClient, withInterceptorsFromDi, withXhr } from '@angular/common/http';
 import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
 import { provideRouter, Router } from '@angular/router';
-import { of } from 'rxjs';
+import { Subject, of, throwError } from 'rxjs';
 import { AlertService, HttpService } from '@/_services';
 import { alertServiceStub } from '@/_helpers/test.helper';
 import { teeTypes } from '@/_models/tee';
 import { MimicBackendTournamentInterceptor } from '../_helpers/MimicBackendTournamentInterceptor';
 import { TournamentHttpService } from '../_services';
-import { TournamentTeam, TournamentType } from '../_models';
+import { TournamentRound, TournamentTeam, TournamentType } from '../_models';
 import { AddTeamRoundComponent } from './add-team-round.component';
 
 describe('AddTeamRoundComponent', () => {
@@ -109,7 +109,7 @@ describe('AddTeamRoundComponent', () => {
     }
     fixture.detectChanges();
 
-    const totals = [...fixture.nativeElement.querySelectorAll('#teamRound-tbl tbody tr:last-child th.center')]
+    const totals = [...fixture.nativeElement.querySelectorAll('#teamRound-tbl tbody tr:nth-child(2) th.center')]
       .map((cell: HTMLElement) => cell.textContent?.trim());
     expect(totals).toEqual(['36', '45', '81']);
   });
@@ -125,6 +125,22 @@ describe('AddTeamRoundComponent', () => {
     box.value = '4';
     component.onKey(box, 0);
     expect(component.score()[0]).toBe('4');
+  });
+
+  it('should not cover the putts and penalties of the team round', () => {
+    setup({ tournament, course });
+    component.onTeamChange(7);
+    component.onTeeChange(1, 10);
+    component.onTeeChange(2, 11);
+    component.score.set(new Array(18).fill('4'));
+    fixture.detectChanges();
+
+    expect(fixture.nativeElement.querySelectorAll('#teamRound-tbl tbody tr').length).toBe(2);
+    expect(component.buildTeamRound()).toEqual({
+      courseId: 3,
+      strokes: new Array(18).fill(4),
+      playerTees: [{ playerId: 1, teeId: 10 }, { playerId: 2, teeId: 11 }]
+    });
   });
 
   it('should load the team round for editing and save it', () => {
@@ -148,6 +164,62 @@ describe('AddTeamRoundComponent', () => {
 
     expect(update).toHaveBeenCalledWith(1, 7, 5, jasmine.objectContaining({ courseId: 3 }));
     expect(navigate).toHaveBeenCalledWith(['/tournaments/tournamentResults']);
+  });
+
+  it('should disable the entry controls while the round is being submitted and restore them afterwards', () => {
+    setup({ tournament, course });
+    const failing = new Subject<TournamentRound>();
+    const succeeding = new Subject<TournamentRound>();
+    spyOn(tournamentHttpService, 'addTeamRoundOnBehalf').and.returnValues(failing, succeeding);
+    component.onTeamChange(7);
+    component.onTeeChange(1, 10);
+    component.onTeeChange(2, 11);
+    component.score.set(new Array(18).fill('4'));
+    const disabled = () => ['#hl0', '#hl17', '.btn-clear', '#teamRound-submit']
+      .map(selector => fixture.nativeElement.querySelector(selector).disabled);
+
+    fixture.detectChanges();
+    expect(disabled()).toEqual([false, false, false, false]);
+
+    component.submit();
+    fixture.detectChanges();
+    expect(disabled()).toEqual([true, true, true, true]);
+
+    failing.error(new Error('rejected'));
+    fixture.detectChanges();
+    expect(disabled()).toEqual([false, false, false, false]);
+
+    component.submit();
+    succeeding.next({ id: 1 } as TournamentRound);
+    succeeding.complete();
+    fixture.detectChanges();
+    expect(disabled()).toEqual([false, false, false, false]);
+    expect(component.score()[0]).toBe('');
+  });
+
+  it('should show an error instead of the form when the data cannot be loaded and load again on retry', () => {
+    history.pushState({ data: { tournament, course } }, '');
+    spyOn(httpService, 'getHoles').and.returnValue(of([]));
+    spyOn(httpService, 'getTees').and.returnValues(
+      throwError(() => new Error('unavailable')),
+      of([{ id: 10, tee: 'yellow', teeType: teeTypes.TEE_TYPE_18, sex: false, cr: 72, sr: 113 }]));
+    spyOn(tournamentHttpService, 'getTeams').and.returnValue(of({ finalized: true, teamSizeMode: 1, teams: [team] }));
+    spyOn(tournamentHttpService, 'getTournamentPlayers').and.returnValue(of([]));
+    fixture = TestBed.createComponent(AddTeamRoundComponent);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
+
+    expect(component.display()).toBeFalse();
+    expect(component.loadFailed()).toBeTrue();
+    expect(fixture.nativeElement.querySelector('#teamRound-loadFailed')).toBeTruthy();
+    expect(fixture.nativeElement.querySelector('#teamRound-tbl')).toBeNull();
+
+    fixture.nativeElement.querySelector('#teamRound-retry').click();
+    fixture.detectChanges();
+
+    expect(component.loadFailed()).toBeFalse();
+    expect(component.display()).toBeTrue();
+    expect(fixture.nativeElement.querySelector('#teamRound-tbl')).toBeTruthy();
   });
 
   it('should go home without the navigation data', () => {

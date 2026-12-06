@@ -26,6 +26,7 @@ interface AddedTeamRound {
 
 /**
  * Entry of a Texas Scramble team round on behalf of a team (one ball - the team strokes are entered once).
+ * Putts and penalties are not entered; they are not required for a tournament.
  * In the edit mode (roundId in the navigation state) the team is locked and the round is replaced.
  */
 @Component({
@@ -43,6 +44,7 @@ export class AddTeamRoundComponent implements OnInit {
   private readonly destroyRef = inject(DestroyRef);
 
   readonly display = signal(false);
+  readonly loadFailed = signal(false);
   readonly submitted = signal(false);
 
   tournament!: Tournament;
@@ -68,6 +70,9 @@ export class AddTeamRoundComponent implements OnInit {
 
   readonly teamLabel = teamLabel;
 
+  // navigation data of the screen: tournament, course (add) or round id and team (edit)
+  private data: { tournament: Tournament; course?: Course; roundId?: number; team?: TournamentTeam } | undefined;
+
   ngOnInit(): void {
 
     const data = history.state?.data;
@@ -76,8 +81,17 @@ export class AddTeamRoundComponent implements OnInit {
       return;
     }
 
+    this.data = data;
     this.tournament = data.tournament;
     this.roundId = data.roundId;
+    this.load();
+  }
+
+  // loads the data of the form; also the retry action of a failed load
+  load() {
+
+    const data = this.data!;
+    this.loadFailed.set(false);
 
     const course$ = this.roundId === undefined ?
       of(data.course as Course) :
@@ -102,7 +116,7 @@ export class AddTeamRoundComponent implements OnInit {
         this.players.set(players);
 
         if (this.roundId !== undefined) {
-          const team: TournamentTeam = data.team;
+          const team = data.team!;
           this.teamId.set(team.id);
           const scorer = team.players[0].playerId;
           const score = new Array(HOLES).fill('');
@@ -117,7 +131,7 @@ export class AddTeamRoundComponent implements OnInit {
         this.display.set(true);
       }),
       takeUntilDestroyed(this.destroyRef)
-    ).subscribe();
+    ).subscribe({ error: () => this.loadFailed.set(true) });
   }
 
   // 18 holes tees matching the player sex
