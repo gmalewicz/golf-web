@@ -4,8 +4,11 @@ import { AlertService, AuthenticationService } from '@/_services';
 import { IconDefinition, faPlusCircle } from '@fortawesome/free-solid-svg-icons';
 import { Router, RouterModule } from '@angular/router';
 import { TournamentHttpService } from '../_services';
-import { mergeMap } from 'rxjs/operators';
-import { Tournament } from '../_models';
+import { map, mergeMap } from 'rxjs/operators';
+import { forkJoin, of } from 'rxjs';
+import { Tournament, TournamentTeam } from '../_models';
+import { tournamentTypeConfig } from '../_helpers/tournament-type.registry';
+import { teamLabel } from '../_helpers/teams';
 import { FontAwesomeModule } from '@fortawesome/angular-fontawesome';
 import { CommonModule } from '@angular/common';
 import { ConfirmationDialogComponent } from '@/confirmation-dialog/confirmation-dialog.component';
@@ -33,6 +36,10 @@ export class TournamentRoundsComponent implements OnInit {
   
   tournament: Tournament;
   rounds: Round[];
+  // Texas Scramble: tournament teams that played each round, by round id
+  roundTeams = new Map<number, TournamentTeam[]>();
+  teamTournament = false;
+  readonly teamLabel = teamLabel;
 
   ngOnInit(): void {
 
@@ -42,11 +49,48 @@ export class TournamentRoundsComponent implements OnInit {
     } else {
       this.faPlusCircle = faPlusCircle;
       this.tournament = history.state.data.tournament;
+      this.teamTournament = tournamentTypeConfig(this.tournament).teams;
 
-      this.tournamentHttpService.getTournamentRounds(this.tournament.id).subscribe((retRounds: Round[]) => {
-        this.rounds = retRounds;
-      });
+      const teams$ = this.teamTournament ? this.tournamentHttpService.getTeams(this.tournament.id).pipe(map(t => t.teams)) : of([]);
+
+      forkJoin([this.tournamentHttpService.getTournamentRounds(this.tournament.id), teams$])
+        .subscribe(([retRounds, teams]: [Round[], TournamentTeam[]]) => {
+          this.rounds = retRounds;
+          retRounds.forEach(round => this.roundTeams.set(round.id, teams.filter(team =>
+            team.players.every(member => round.player.some(player => player.id === member.playerId)))));
+        });
     }
+  }
+
+  addTeamRound(round: Round, team: TournamentTeam) {
+
+    const dialogRef = this.dialog.open(ConfirmationDialogComponent, {
+      disableClose: false
+    });
+
+    dialogRef.componentInstance.confirmMessage = $localize`:@@tourRunds-addTeamConf:Are you sure you want add round played at ${round.roundDate} for team ${teamLabel(team)}?`;
+    dialogRef.afterClosed()
+      .pipe(
+          mergeMap((result) => {
+            if (result) {
+              // any team player identifies the team on the backend
+              return this.tournamentHttpService.addRoundToTournament(round, this.tournament.id, team.players[0].playerId);
+            }
+            return Promise.resolve(undefined);
+          }),
+        )
+      .subscribe((status: unknown) => {
+        if (status === undefined) {
+          return;
+        }
+
+        this.alertService.success($localize`:@@tourRunds-succ:Round successfully added to tournamnet`, false);
+        const remaining = this.roundTeams.get(round.id).filter(t => t.teamNumber !== team.teamNumber);
+        this.roundTeams.set(round.id, remaining);
+        if (remaining.length === 0) {
+          this.rounds = this.rounds.filter(r => r.id !== round.id);
+        }
+    });
   }
 
   addRound(round: Round, playerId: number) {

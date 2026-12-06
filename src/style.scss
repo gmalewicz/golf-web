@@ -972,6 +972,26 @@ a {
   white-space: normal;
 }
 
+// Tournament list on narrow phones (360px): tighter cells and wrapping headers keep all seven columns in view.
+@media (max-width: 400px) {
+  .table.golf-table-compact {
+    > thead th {
+      white-space: normal;
+      letter-spacing: 0;
+      font-size: 0.55rem;
+    }
+
+    > thead th,
+    > tbody td {
+      padding: 0.35rem 0.1rem;
+    }
+
+    > tbody td {
+      font-size: 0.75rem;
+    }
+  }
+}
+
 .center {
   text-align: center;
   vertical-align: middle;

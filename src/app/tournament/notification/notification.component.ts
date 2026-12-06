@@ -38,7 +38,7 @@ export class NotificationComponent implements OnInit {
     this.playerId = this.authenticationService.currentPlayerValue.id;
 
     this.notificationForm = this.formBuilder.group({
-      sort: ['3', Validators.required]
+      sort: [String(this.navigationService.typeConfig().defaultNotificationSort), Validators.required]
     });
   }
 

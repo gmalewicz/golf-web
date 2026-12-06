@@ -10,6 +10,7 @@ import { TournamentResultsComponent } from './tournament-results.component';
 import { MatDialog, MatDialogModule } from '@angular/material/dialog';
 import { FontAwesomeModule } from '@fortawesome/angular-fontawesome';
 import { TournamentStatus } from '../_models/tournament';
+import { TeamSizeMode, TournamentType } from '../_models/tournamentType';
 import { PreloadAllModules, provideRouter, Router, withPreloading } from '@angular/router';
 import { getTournamentResult, getTournamentResult2, getTournamentResult3 } from '../_helpers/test.helper';
 
@@ -272,6 +273,67 @@ describe('TournamentResultsComponent', () => {
     expect(component.navigationService.tournamentResults()[1].id).toEqual(1);
 
   }));
+
+  describe('Texas Scramble tournament', () => {
+
+    const texasSetup = (teamsFinalized: boolean) => {
+      fixture = TestBed.createComponent(TournamentResultsComponent);
+      component = fixture.componentInstance;
+      component.navigationService.tournament.set({id: 1, name: 'test', startDate: '10/10/2020', endDate: '10/10/2020', bestRounds: 0,
+        player: {id: 1}, status: TournamentStatus.STATUS_OPEN, type: TournamentType.TEXAS_SCRAMBLE,
+        teamSizeMode: TeamSizeMode.TWO, teamsFinalized});
+      fixture.detectChanges();
+    };
+
+    afterEach(() => {
+      navigationService.tournament.set({id: 1, name: 'test', startDate: '10/10/2020', endDate: '10/10/2020', bestRounds: 0, player: {id: 1}});
+    });
+
+    it('should show the team tabs instead of the stroke play tabs', () => {
+      texasSetup(false);
+      const element: HTMLElement = fixture.nativeElement;
+      expect(element.querySelector('#teamResults-tab')).toBeTruthy();
+      expect(element.querySelector('#teams-tab')).toBeTruthy();
+      expect(element.querySelector('#stbNet-tab')).toBeNull();
+      expect(element.querySelector('#stb-tab')).toBeNull();
+      expect(element.querySelector('#strokes-tab')).toBeNull();
+      expect(element.querySelector('#teetime-tab')).toBeNull();
+      expect(element.querySelector('#participants-tab')).toBeTruthy();
+      expect(element.textContent).toContain('2 players');
+    });
+
+    it('should disable adding rounds and closing until the teams are finalized', () => {
+      texasSetup(false);
+      const element: HTMLElement = fixture.nativeElement;
+      expect(component.teamsNotFinalized()).toBeTrue();
+      expect((element.querySelector('#addRound_btn') as HTMLButtonElement).disabled).toBeTrue();
+      expect((element.querySelector('#addBehalf_btn') as HTMLButtonElement).disabled).toBeTrue();
+      expect((element.querySelector('#close_btn') as HTMLButtonElement).disabled).toBeTrue();
+    });
+
+    it('should enable adding rounds and closing after the teams are finalized', () => {
+      texasSetup(true);
+      const element: HTMLElement = fixture.nativeElement;
+      expect(component.teamsNotFinalized()).toBeFalse();
+      expect((element.querySelector('#addRound_btn') as HTMLButtonElement).disabled).toBeFalse();
+      expect((element.querySelector('#close_btn') as HTMLButtonElement).disabled).toBeFalse();
+    });
+  });
+
+  it('should keep the stroke play tabs and buttons for stroke play tournaments', () => {
+    fixture = TestBed.createComponent(TournamentResultsComponent);
+    component = fixture.componentInstance;
+    component.navigationService.tournament.set({id: 1, name: 'test', startDate: '10/10/2020', endDate: '10/10/2020', bestRounds: 0,
+      player: {id: 1}, status: TournamentStatus.STATUS_OPEN});
+    fixture.detectChanges();
+    const element: HTMLElement = fixture.nativeElement;
+    expect(element.querySelector('#stbNet-tab')).toBeTruthy();
+    expect(element.querySelector('#netStroke-tab')).toBeTruthy();
+    expect(element.querySelector('#teetime-tab')).toBeTruthy();
+    expect(element.querySelector('#teams-tab')).toBeNull();
+    expect(element.querySelector('#teamResults-tab')).toBeNull();
+    expect(component.teamsNotFinalized()).toBeFalse();
+  });
 
   afterAll(() => {
     TestBed.resetTestingModule();

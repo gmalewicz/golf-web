@@ -4,12 +4,14 @@ import { faSearchPlus, faSearchMinus, IconDefinition, faMinusCircle } from '@for
 import { Router, RouterModule } from '@angular/router';
 import { TournamentHttpService, TournamentNavigationService } from '../_services';
 import { map, mergeMap, tap } from 'rxjs/operators';
-import { TournamentPlayer, TournamentResult, TournamentRound, TournamentStatus } from '../_models';
+import { TeamSizeMode, TournamentPlayer, TournamentResult, TournamentRound, TournamentStatus } from '../_models';
 import { MatDialog } from '@angular/material/dialog';
 import { ConfirmationDialogComponent } from '@/confirmation-dialog/confirmation-dialog.component';
 import { CommonModule } from '@angular/common';
 import { FontAwesomeModule } from '@fortawesome/angular-fontawesome';
 import { PlayerResultsComponent } from '../player-results/player-results.component';
+import { TeamResultsComponent } from '../team-results/team-results.component';
+import { TournamentTab } from '../_helpers/tournament-type.registry';
 import { firstValueFrom } from 'rxjs';
 import { LoadingDirective } from '@/_helpers/directives/LoadingDirective';
 import { MatButton } from '@angular/material/button';
@@ -21,6 +23,7 @@ import { MatButton } from '@angular/material/button';
         FontAwesomeModule,
         RouterModule,
         PlayerResultsComponent,
+        TeamResultsComponent,
         LoadingDirective,
         MatButton
     ],
@@ -52,6 +55,29 @@ export class TournamentResultsComponent implements OnInit {
   @ViewChild('tournamentContainer', {read: ViewContainerRef}) tournamentContainerRef!: ViewContainerRef;
   @ViewChild('teeTimeContainer', {read: ViewContainerRef}) teeTimeContainerRef!: ViewContainerRef;
   @ViewChild('notificationContainer', {read: ViewContainerRef}) notificationContainerRef!: ViewContainerRef;
+  @ViewChild('teamsContainer', {read: ViewContainerRef}) teamsContainerRef!: ViewContainerRef;
+
+  readonly teamsNotFinalizedHint = $localize`:@@tourRes-teamsNotFinalized:The teams must be finalized first (Teams tab)`;
+
+  hasTab(tab: TournamentTab): boolean {
+    return this.navigationService.typeConfig().tabs.includes(tab);
+  }
+
+  // rounds can be added to a team tournament and it can be closed only when its teams are finalized
+  teamsNotFinalized(): boolean {
+    return this.navigationService.typeConfig().teams && !this.navigationService.tournament().teamsFinalized;
+  }
+
+  teamSizeLabel(): string {
+    switch (this.navigationService.tournament().teamSizeMode) {
+      case TeamSizeMode.TWO:
+        return $localize`:@@tourType-teamSize2:2 players`;
+      case TeamSizeMode.THREE:
+        return $localize`:@@tourType-teamSize3:3 players`;
+      default:
+        return $localize`:@@tourType-teamSizeMixed:Mixed (2 or 3 players)`;
+    }
+  }
 
   ngOnInit(): void {
     if (this.authenticationService.currentPlayerValue === null || this.navigationService.tournament() === undefined) {
@@ -226,6 +252,9 @@ export class TournamentResultsComponent implements OnInit {
     if (this.notificationContainerRef !== undefined) {
       this.notificationContainerRef.clear();
     }
+    if (this.teamsContainerRef !== undefined) {
+      this.teamsContainerRef.clear();
+    }
 
     if (comp === 0) {
       const {TournamentPlayersComponent} = await import('../tournament-players/tournament-players.component');
@@ -236,6 +265,9 @@ export class TournamentResultsComponent implements OnInit {
     } else if (comp === 2) {
       const {NotificationComponent} = await import('../notification/notification.component');
       this.notificationContainerRef.createComponent(NotificationComponent);
+    } else if (comp === 3) {
+      const {TeamsComponent} = await import('../teams/teams/teams.component');
+      this.teamsContainerRef.createComponent(TeamsComponent);
     }
 
   }

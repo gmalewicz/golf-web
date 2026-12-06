@@ -1,0 +1,53 @@
+<table id="team-results-tbl" class="table table-striped" aria-describedby="team tournament result">
+  <thead>
+    <tr>
+      <th id="teamPlace" i18n="@@tourRes-place">Place</th>
+      <th id="teamName" i18n="@@teamRes-team">Team</th>
+      <th id="teamStrNet" i18n="@@tourRes-strNet">Strokes Net</th>
+      <th id="teamRnds" i18n="@@tourRes-plrRnds">Played Rounds</th>
+    </tr>
+  </thead>
+  <tbody>
+    @for (result of results(); track result.id; let i = $index) {
+      <tr>
+        <td [ngClass]="placeClass(i)">
+          @if (loadingRounds() === result.id) {
+            <span class="spinner-border spinner-border-sm mr-1"></span>
+          }
+          @if (rounds()[result.id!]) {
+            <fa-icon [icon]="faSearchMinus" class="golf-green" data-html2canvas-ignore="true" role="button" tabindex="0"
+              (click)="hideRounds(result)" (keydown.enter)="hideRounds(result)"></fa-icon>
+          } @else {
+            <fa-icon [icon]="faSearchPlus" class="golf-green" data-html2canvas-ignore="true" role="button" tabindex="0"
+              (click)="showRounds(result)" (keydown.enter)="showRounds(result)"></fa-icon>
+          }
+          &nbsp;
+          {{places()[i]}}
+        </td>
+        <td [ngClass]="placeClass(i)">{{teamLabel(result.team)}}</td>
+        @if (result.strokeRounds === 0) {
+          <th scope="col" [ngClass]="placeClass(i)">x</th>
+        } @else {
+          <th scope="col" [ngClass]="placeClass(i)">{{result.strokesNetto}}</th>
+        }
+        <td [ngClass]="placeClass(i)">
+          {{result.playedRounds}}
+          @if (ownerOfOpenTournament()) {
+            <span>
+              <fa-icon [icon]="faMinusCircle" class="golf-green" data-html2canvas-ignore="true" role="button" tabindex="0"
+                (click)="deleteResult(result.id!)" (keydown.enter)="deleteResult(result.id!)"></fa-icon>
+            </span>
+          }
+        </td>
+      </tr>
+      @if (rounds()[result.id!]) {
+        <tr>
+          <td colspan="4">
+            <app-team-player-results [tournamentResult]="result" [tournamentRounds]="rounds()[result.id!]"
+              (notify)="onRoundsChanged()"/>
+          </td>
+        </tr>
+      }
+    }
+  </tbody>
+</table>

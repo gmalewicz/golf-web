@@ -14,6 +14,8 @@ import { TournamentRoundsComponent } from './tournament-rounds.component';
 import { PreloadAllModules, provideRouter, withPreloading } from '@angular/router';
 import { MatDialog } from '@angular/material/dialog';
 import { Format } from '@/_models';
+import { of } from 'rxjs';
+import { TournamentTeam, TournamentType } from '../_models';
 
 describe('TournamentRoundsComponent', () => {
   let component: TournamentRoundsComponent;
@@ -61,6 +63,36 @@ describe('TournamentRoundsComponent', () => {
 
   it('should add round', () => {
     component.addRound(component.rounds[0], 1);
+    expect(component.rounds).toHaveSize(0);
+  });
+
+  it('should list the rounds by tournament team for a Texas Scramble tournament and add a team round', () => {
+    const tournamentHttpService = fixture.debugElement.injector.get(TournamentHttpService);
+    const teams: TournamentTeam[] = [
+      { id: 1, teamNumber: 1, players: [{ playerId: 1, nick: 'a' }, { playerId: 2, nick: 'b' }] },
+      { id: 2, teamNumber: 2, players: [{ playerId: 3, nick: 'c' }, { playerId: 4, nick: 'd' }] }
+    ];
+    const texasRound = {id: 5, course: {name: 'Lisia Polana', par: 72}, roundDate: '2020/10/10', format: Format.TEXAS_SCRAMBLE,
+      player: [{id: 1, nick: 'a'}, {id: 2, nick: 'b'}, {id: 3, nick: 'c'}, {id: 4, nick: 'd'}]};
+    spyOn(tournamentHttpService, 'getTournamentRounds').and.returnValue(of([texasRound]));
+    spyOn(tournamentHttpService, 'getTeams').and.returnValue(of({ finalized: true, teamSizeMode: 1, teams }));
+    const add = spyOn(tournamentHttpService, 'addRoundToTournament').and.callThrough();
+    history.pushState({data: {tournament: {id: 1, name: 'test', startDate: '2020/10/10', endDate: '2020/10/10',
+      type: TournamentType.TEXAS_SCRAMBLE, teamsFinalized: true}}}, '');
+
+    fixture.detectChanges();
+
+    expect(component.teamTournament).toBeTrue();
+    expect(component.roundTeams.get(5)!.map(t => t.teamNumber)).toEqual([1, 2]);
+    expect(fixture.nativeElement.textContent).toContain('a/b');
+    expect(fixture.nativeElement.textContent).toContain('c/d');
+
+    component.addTeamRound(component.rounds[0], teams[1]);
+    expect(add).toHaveBeenCalledWith(texasRound, 1, 3);
+    expect(component.roundTeams.get(5)!.map(t => t.teamNumber)).toEqual([1]);
+    expect(component.rounds).toHaveSize(1);
+
+    component.addTeamRound(component.rounds[0], teams[0]);
     expect(component.rounds).toHaveSize(0);
   });
 
