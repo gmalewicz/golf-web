@@ -47,7 +47,7 @@ describe('teams helpers', () => {
   it('should create one 3 player team for an odd number of players in the mixed mode', () => {
     const teams = generateTeams(players(1, 2, 3, 4, 5), TeamSizeMode.MIXED, TeamAssignmentMode.HCP);
     expect(teams.map(t => t.players.length)).toEqual([3, 2]);
-    expect(ids(teams).flat().length).toBe(5);
+    expect(ids(teams).flat()).toHaveSize(5);
   });
 
   it('should leave the players not fitting the team size unassigned', () => {

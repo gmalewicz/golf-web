@@ -14,17 +14,19 @@
       @for (player of team.players; track player.playerId; let p = $index) {
         <tr>
           @if (p === 0) {
-            <td class="golf-thick" role="button" tabindex="0" [attr.rowspan]="team.players.length"
-              [ngClass]="{'golf-red': isInvalid(team), 'highlight': selected() !== undefined}"
-              (click)="selectTeam(team.teamNumber)" (keydown.enter)="selectTeam(team.teamNumber)">
-              {{team.teamNumber}}
-              @if (isInvalid(team)) {
-                <span i18n="@@teams-invalid">(invalid)</span>
-              }
+            <td class="golf-thick golf-cell-click" [attr.rowspan]="team.players.length"
+              [ngClass]="{'golf-red': isInvalid(team), 'highlight': selected() !== undefined}">
+              <button type="button" class="golf-cell-button" (click)="selectTeam(team.teamNumber)">
+                {{team.teamNumber}}
+                @if (isInvalid(team)) {
+                  <span i18n="@@teams-invalid">(invalid)</span>
+                }
+              </button>
             </td>
           }
-          <td role="button" tabindex="0" [ngClass]="{'golf-background-red': selected() === player.playerId}"
-            (click)="selectPlayer(player.playerId)" (keydown.enter)="selectPlayer(player.playerId)">{{player.nick}}</td>
+          <td class="golf-cell-click" [ngClass]="{'golf-background-red': selected() === player.playerId}">
+            <button type="button" class="golf-cell-button" (click)="selectPlayer(player.playerId)">{{player.nick}}</button>
+          </td>
           <td [ngClass]="{'golf-background-red': selected() === player.playerId}">{{whs(player.playerId)}}</td>
           <td>
             @if (indexes()[t]) {
@@ -38,8 +40,9 @@
       }
     }
     <tr>
-      <td class="golf-thick" role="button" tabindex="0" [ngClass]="{'highlight': selected() !== undefined}"
-        (click)="selectTeam(NEW_TEAM)" (keydown.enter)="selectTeam(NEW_TEAM)" i18n="@@teams-newTeam">+ New team</td>
+      <td class="golf-thick golf-cell-click" [ngClass]="{'highlight': selected() !== undefined}">
+        <button type="button" class="golf-cell-button" (click)="selectTeam(NEW_TEAM)" i18n="@@teams-newTeam">+ New team</button>
+      </td>
       <td colspan="4"></td>
     </tr>
   </tbody>
@@ -48,15 +51,17 @@
 <table id="teams-unassigned-tbl" class="table table-striped" aria-describedby="unassigned players">
   <thead>
     <tr>
-      <th id="unassigned" role="button" tabindex="0" [ngClass]="{'highlight': selected() !== undefined}"
-        (click)="selectTeam(UNASSIGNED)" (keydown.enter)="selectTeam(UNASSIGNED)" colspan="2" i18n="@@teams-unassigned">Not assigned players</th>
+      <th id="unassigned" class="golf-cell-click" [ngClass]="{'highlight': selected() !== undefined}" colspan="2">
+        <button type="button" class="golf-cell-button" (click)="selectTeam(UNASSIGNED)" i18n="@@teams-unassigned">Not assigned players</button>
+      </th>
     </tr>
   </thead>
   <tbody>
     @for (player of validation().unassigned; track player.playerId) {
       <tr>
-        <td role="button" tabindex="0" [ngClass]="{'golf-background-red': selected() === player.playerId}"
-          (click)="selectPlayer(player.playerId)" (keydown.enter)="selectPlayer(player.playerId)">{{player.nick}}</td>
+        <td class="golf-cell-click" [ngClass]="{'golf-background-red': selected() === player.playerId}">
+          <button type="button" class="golf-cell-button" (click)="selectPlayer(player.playerId)">{{player.nick}}</button>
+        </td>
         <td [ngClass]="{'golf-background-red': selected() === player.playerId}">{{player.whs}}</td>
       </tr>
     }

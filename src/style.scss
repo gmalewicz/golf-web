@@ -935,6 +935,28 @@ a {
 }
 
 .golf-width-120 { width: 120px; }
+
+// Table cell whose whole area is a button: the cell loses its padding, the button provides it.
+.table td.golf-cell-click,
+.table th.golf-cell-click {
+  padding: 0;
+  height: 1px;
+}
+
+.golf-cell-button {
+  display: block;
+  width: 100%;
+  height: 100%;
+  padding: 0.5rem;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  letter-spacing: inherit;
+  text-align: inherit;
+  text-transform: inherit;
+  cursor: pointer;
+}
 .golf-width-150 { width: 150px; }
 .golf-width-160 { width: 160px; }
 .golf-width-210 { width: 210px; }

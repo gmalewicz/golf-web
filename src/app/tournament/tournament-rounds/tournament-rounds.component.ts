@@ -56,10 +56,15 @@ export class TournamentRoundsComponent implements OnInit {
       forkJoin([this.tournamentHttpService.getTournamentRounds(this.tournament.id), teams$])
         .subscribe(([retRounds, teams]: [Round[], TournamentTeam[]]) => {
           this.rounds = retRounds;
-          retRounds.forEach(round => this.roundTeams.set(round.id, teams.filter(team =>
-            team.players.every(member => round.player.some(player => player.id === member.playerId)))));
+          retRounds.forEach(round => this.roundTeams.set(round.id, this.teamsOfRound(round, teams)));
         });
     }
+  }
+
+  // the teams whose all members played the round
+  private teamsOfRound(round: Round, teams: TournamentTeam[]): TournamentTeam[] {
+    const playerIds = new Set(round.player.map(player => player.id));
+    return teams.filter(team => team.players.every(member => playerIds.has(member.playerId)));
   }
 
   addTeamRound(round: Round, team: TournamentTeam) {

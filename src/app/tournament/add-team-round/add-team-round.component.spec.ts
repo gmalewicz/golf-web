@@ -88,7 +88,7 @@ describe('AddTeamRoundComponent', () => {
       strokes: [...new Array(17).fill(5), 16],
       playerTees: [{ playerId: 1, teeId: 10 }, { playerId: 2, teeId: 11 }]
     });
-    expect(component.addedRounds().length).toBe(1);
+    expect(component.addedRounds()).toHaveSize(1);
     expect(component.addedRounds()[0].team).toBe('Greg/Gosia');
     // the form is cleared for the next team
     expect(component.teamId()).toBeUndefined();
