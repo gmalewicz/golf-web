@@ -2836,6 +2836,14 @@
           <context context-type="linenumber">26</context>
         </context-group>
       </trans-unit>
+      <trans-unit id="tourRes-teamResult" datatype="html">
+        <source>Result</source>
+        <target>Wynik</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/tournament/tournament-results/tournament-results.component.html</context>
+          <context context-type="linenumber">48</context>
+        </context-group>
+      </trans-unit>
       <trans-unit id="tourRes-strNet" datatype="html">
         <source>Strokes Net</source>
         <target>Uderzenia Net.</target>
@@ -4694,6 +4702,550 @@
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/navigation/navigation.component.html</context>
           <context context-type="linenumber">42</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="onlnRndDef-texasAllowance2" datatype="html">
+        <source>1 team of 2 players: 35% / 15%</source>
+        <target>1 drużyna po 2 graczy: 35% / 15%</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/scorecard/online-round-def/player-selector/player-selector.component.html</context>
+          <context context-type="linenumber">37,39</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="tourType-strokePlay" datatype="html">
+        <source>Stroke play</source>
+        <target>Stroke play</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/tournament/_helpers/tournament-type.registry.ts</context>
+          <context context-type="linenumber">33</context>
+        </context-group>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/tournament/add-tournament/add-tournament.component.html</context>
+          <context context-type="linenumber">70,72</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="tourType-texasScramble" datatype="html">
+        <source>Texas Scramble</source>
+        <target>Texas Scramble</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/tournament/_helpers/tournament-type.registry.ts</context>
+          <context context-type="linenumber">48</context>
+        </context-group>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/tournament/add-tournament/add-tournament.component.html</context>
+          <context context-type="linenumber">74,79</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="addTeamRnd-hdr" datatype="html">
+        <source>Add team round for tournament: <x id="INTERPOLATION" equiv-text="{{tournament.name}}"/></source>
+        <target>Dodaj rundę drużyny do turnieju: <x id="INTERPOLATION" equiv-text="{{tournament.name}}"/></target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/tournament/add-team-round/add-team-round.component.html</context>
+          <context context-type="linenumber">5,6</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="addTeamRnd-editHdr" datatype="html">
+        <source>Edit team round for tournament: <x id="INTERPOLATION" equiv-text="{{tournament.name}}"/></source>
+        <target>Edytuj rundę drużyny w turnieju: <x id="INTERPOLATION" equiv-text="{{tournament.name}}"/></target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/tournament/add-team-round/add-team-round.component.html</context>
+          <context context-type="linenumber">7,8</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="addTeamRnd-team" datatype="html">
+        <source>team</source>
+        <target>drużyna</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/tournament/add-team-round/add-team-round.component.html</context>
+          <context context-type="linenumber">15,16</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="addTeamRnd-score" datatype="html">
+        <source>Team score</source>
+        <target>Wynik drużyny</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/tournament/add-team-round/add-team-round.component.html</context>
+          <context context-type="linenumber">66,68</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="addTeamRnd-loadFailed" datatype="html">
+        <source>The data of the team round could not be loaded.</source>
+        <target>Nie udało się załadować danych rundy drużyny.</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/tournament/add-team-round/add-team-round.component.html</context>
+          <context context-type="linenumber">3</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="addTeamRnd-save" datatype="html">
+        <source>Save</source>
+        <target>Zapisz</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/tournament/add-team-round/add-team-round.component.html</context>
+          <context context-type="linenumber">104,109</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="teamRes-team" datatype="html">
+        <source>Team</source>
+        <target>Drużyna</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/tournament/add-team-round/add-team-round.component.html</context>
+          <context context-type="linenumber">114,116</context>
+        </context-group>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/tournament/team-results/team-results.component.html</context>
+          <context context-type="linenumber">5,7</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="teamRes-playingHcp" datatype="html">
+        <source>Playing HCP</source>
+        <target>HCP gry</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/tournament/team-player-results/team-player-results.component.html</context>
+          <context context-type="linenumber">7</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="teamRes-teamHcp" datatype="html">
+        <source>Team HCP</source>
+        <target>HCP drużyny</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/tournament/add-team-round/add-team-round.component.html</context>
+          <context context-type="linenumber">116,118</context>
+        </context-group>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/tournament/team-player-results/team-player-results.component.html</context>
+          <context context-type="linenumber">7,9</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="addTeamRnd-noTeam" datatype="html">
+        <source>The team and the tee of each team player must be selected</source>
+        <target>Należy wybrać drużynę i tee dla każdego gracza drużyny</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/tournament/add-team-round/add-team-round.component.ts</context>
+          <context context-type="linenumber">167</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="addTeamRnd-updated" datatype="html">
+        <source>The team round has been updated</source>
+        <target>Runda drużyny została zaktualizowana</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/tournament/add-team-round/add-team-round.component.ts</context>
+          <context context-type="linenumber">209</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="tourType-type" datatype="html">
+        <source>Tournament type</source>
+        <target>Typ turnieju</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/tournament/add-tournament/add-tournament.component.html</context>
+          <context context-type="linenumber">66,68</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="tourType-teamSize" datatype="html">
+        <source>Team size</source>
+        <target>Wielkość drużyny</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/tournament/add-tournament/add-tournament.component.html</context>
+          <context context-type="linenumber">80,82</context>
+        </context-group>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/tournament/tournament-results/tournament-results.component.html</context>
+          <context context-type="linenumber">14,17</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="tourType-teamSize2" datatype="html">
+        <source>2 players</source>
+        <target>2 graczy</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/tournament/add-tournament/add-tournament.component.html</context>
+          <context context-type="linenumber">84,86</context>
+        </context-group>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/tournament/tournament-results/tournament-results.component.ts</context>
+          <context context-type="linenumber">74</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="tourType-teamSize3" datatype="html">
+        <source>3 players</source>
+        <target>3 graczy</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/tournament/add-tournament/add-tournament.component.html</context>
+          <context context-type="linenumber">88,90</context>
+        </context-group>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/tournament/tournament-results/tournament-results.component.ts</context>
+          <context context-type="linenumber">76</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="tourType-teamSizeMixed" datatype="html">
+        <source>Mixed (2 or 3 players)</source>
+        <target>Mieszana (2 lub 3 graczy)</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/tournament/add-tournament/add-tournament.component.html</context>
+          <context context-type="linenumber">92,94</context>
+        </context-group>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/tournament/tournament-results/tournament-results.component.ts</context>
+          <context context-type="linenumber">78</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="tourType-texasInfo" datatype="html">
+        <source>Team handicap: 35% / 15% for 2 players, 30% / 20% / 10% for 3 players (from the lowest to the highest handicap).</source>
+        <target>HCP drużyny: 35% / 15% dla 2 graczy, 30% / 20% / 10% dla 3 graczy (od najniższego do najwyższego HCP).</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/tournament/add-tournament/add-tournament.component.html</context>
+          <context context-type="linenumber">94,98</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="teamRes-teamIndex" datatype="html">
+        <source>HCP</source>
+        <target>HCP</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/tournament/team-player-results/team-player-results.component.html</context>
+          <context context-type="linenumber">6,8</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="teams-modInfo" datatype="html">
+        <source>Click a player and then another player to swap them, or a team to move the player into it.</source>
+        <target>Kliknij gracza, a następnie innego gracza, aby ich zamienić, lub drużynę, aby przenieść do niej gracza.</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/tournament/teams/team-modification/team-modification.component.html</context>
+          <context context-type="linenumber">1,3</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="teams-team" datatype="html">
+        <source>Team</source>
+        <target>Drużyna</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/tournament/teams/team-modification/team-modification.component.html</context>
+          <context context-type="linenumber">5,7</context>
+        </context-group>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/tournament/teams/team-preview/team-preview.component.html</context>
+          <context context-type="linenumber">4,6</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="teams-player" datatype="html">
+        <source>Player</source>
+        <target>Gracz</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/tournament/teams/team-modification/team-modification.component.html</context>
+          <context context-type="linenumber">6,8</context>
+        </context-group>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/tournament/teams/team-preview/team-preview.component.html</context>
+          <context context-type="linenumber">5,7</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="teams-allowance" datatype="html">
+        <source>Allowance</source>
+        <target>Udział</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/tournament/teams/team-modification/team-modification.component.html</context>
+          <context context-type="linenumber">8,12</context>
+        </context-group>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/tournament/teams/team-preview/team-preview.component.html</context>
+          <context context-type="linenumber">7,11</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="teams-index" datatype="html">
+        <source>Team HCP</source>
+        <target>HCP drużyny</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/tournament/teams/team-modification/team-modification.component.html</context>
+          <context context-type="linenumber">9,13</context>
+        </context-group>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/tournament/teams/team-preview/team-preview.component.html</context>
+          <context context-type="linenumber">8,12</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="teams-invalid" datatype="html">
+        <source>(invalid)</source>
+        <target>(niepoprawna)</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/tournament/teams/team-modification/team-modification.component.html</context>
+          <context context-type="linenumber">22,26</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="teams-newTeam" datatype="html">
+        <source>+ New team</source>
+        <target>+ Nowa drużyna</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/tournament/teams/team-modification/team-modification.component.html</context>
+          <context context-type="linenumber">42,47</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="teams-unassigned" datatype="html">
+        <source>Not assigned players</source>
+        <target>Gracze bez drużyny</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/tournament/teams/team-modification/team-modification.component.html</context>
+          <context context-type="linenumber">51,55</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="teams-teamFull" datatype="html">
+        <source>The team already has the maximum number of players</source>
+        <target>Drużyna ma już maksymalną liczbę graczy</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/tournament/teams/team-modification/team-modification.component.ts</context>
+          <context context-type="linenumber">74</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="teams-assignmentLbl" datatype="html">
+        <source>Players assignment</source>
+        <target>Przydział graczy</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/tournament/teams/team-parameters/team-parameters.component.html</context>
+          <context context-type="linenumber">3,4</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="teams-random" datatype="html">
+        <source>Random</source>
+        <target>Losowo</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/tournament/teams/team-parameters/team-parameters.component.html</context>
+          <context context-type="linenumber">5,6</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="teams-byHcp" datatype="html">
+        <source>By HCP (balanced)</source>
+        <target>Wg HCP (zrównoważony)</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/tournament/teams/team-parameters/team-parameters.component.html</context>
+          <context context-type="linenumber">6,9</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="teams-generate" datatype="html">
+        <source>Generate Teams</source>
+        <target>Generuj drużyny</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/tournament/teams/team-parameters/team-parameters.component.html</context>
+          <context context-type="linenumber">11,15</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="teams-notFitting" datatype="html">
+        <source>Players not fitting the team size: <x id="INTERPOLATION" equiv-text="{{notFitting()}}"/>. Add or remove players in the Players tab.</source>
+        <target>Gracze niepasujący do wielkości drużyny: <x id="INTERPOLATION" equiv-text="{{notFitting()}}"/>. Dodaj lub usuń graczy w zakładce Gracze.</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/tournament/teams/team-parameters/team-parameters.component.html</context>
+          <context context-type="linenumber">15,17</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="teams-noTeams" datatype="html">
+        <source>No team has been defined.</source>
+        <target>Nie zdefiniowano żadnej drużyny.</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/tournament/teams/teams/teams.component.html</context>
+          <context context-type="linenumber">9,12</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="teams-unassignedPlayers" datatype="html">
+        <source>Players not assigned to a team: <x id="INTERPOLATION" equiv-text="{{validation().unassigned.length}}"/></source>
+        <target>Gracze bez drużyny: <x id="INTERPOLATION" equiv-text="{{validation().unassigned.length}}"/></target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/tournament/teams/teams/teams.component.html</context>
+          <context context-type="linenumber">12,14</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="teams-invalidTeams" datatype="html">
+        <source>Teams with an invalid number of players: <x id="INTERPOLATION" equiv-text="{{validation().invalidTeams.join(&apos;, &apos;)}}"/></source>
+        <target>Drużyny z niepoprawną liczbą graczy: <x id="INTERPOLATION" equiv-text="{{validation().invalidTeams.join(', ')}}"/></target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/tournament/teams/teams/teams.component.html</context>
+          <context context-type="linenumber">15,17</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="teams-finalizeBlocked" datatype="html">
+        <source>The teams can be finalized when all players are assigned to valid teams.</source>
+        <target>Drużyny można zatwierdzić, gdy wszyscy gracze są przydzieleni do poprawnych drużyn.</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/tournament/teams/teams/teams.component.html</context>
+          <context context-type="linenumber">17,21</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="teams-save" datatype="html">
+        <source>Save Teams</source>
+        <target>Zapisz drużyny</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/tournament/teams/teams/teams.component.html</context>
+          <context context-type="linenumber">24,26</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="teams-finalize" datatype="html">
+        <source>Finalize Teams</source>
+        <target>Zatwierdź drużyny</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/tournament/teams/teams/teams.component.html</context>
+          <context context-type="linenumber">28,30</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="teams-delete" datatype="html">
+        <source>Delete Teams</source>
+        <target>Usuń drużyny</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/tournament/teams/teams/teams.component.html</context>
+          <context context-type="linenumber">32,35</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="teams-final" datatype="html">
+        <source>Teams are final and cannot be changed.</source>
+        <target>Drużyny są zatwierdzone i nie mogą być zmieniane.</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/tournament/teams/teams/teams.component.html</context>
+          <context context-type="linenumber">37,41</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="teams-loadFailed" datatype="html">
+        <source>The teams could not be loaded.</source>
+        <target>Nie udało się załadować drużyn.</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/tournament/teams/teams/teams.component.html</context>
+          <context context-type="linenumber">2</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="teams-retry" datatype="html">
+        <source>Retry</source>
+        <target>Ponów</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/tournament/teams/teams/teams.component.html</context>
+          <context context-type="linenumber">4</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="teams-notDefined" datatype="html">
+        <source>Teams have not been defined yet</source>
+        <target>Drużyny nie zostały jeszcze zdefiniowane</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/tournament/teams/teams/teams.component.html</context>
+          <context context-type="linenumber">41,43</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="teams-saveMsg" datatype="html">
+        <source>Teams successfully saved</source>
+        <target>Drużyny zostały zapisane</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/tournament/teams/teams/teams.component.ts</context>
+          <context context-type="linenumber">96</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="teams-finalizeConf" datatype="html">
+        <source>Are you sure you want to finalize the teams? The teams and the players cannot be changed afterwards.</source>
+        <target>Czy na pewno chcesz zatwierdzić drużyny? Drużyn i graczy nie będzie można później zmienić.</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/tournament/teams/teams/teams.component.ts</context>
+          <context context-type="linenumber">112</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="teams-finalizeMsg" datatype="html">
+        <source>Teams successfully finalized</source>
+        <target>Drużyny zostały zatwierdzone</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/tournament/teams/teams/teams.component.ts</context>
+          <context context-type="linenumber">134</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="teams-deleteConf" datatype="html">
+        <source>Are you sure you want to delete the teams?</source>
+        <target>Czy na pewno chcesz usunąć drużyny?</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/tournament/teams/teams/teams.component.ts</context>
+          <context context-type="linenumber">144</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="teams-deleteMsg" datatype="html">
+        <source>Teams successfully deleted</source>
+        <target>Drużyny zostały usunięte</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/tournament/teams/teams/teams.component.ts</context>
+          <context context-type="linenumber">163</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="tournamentPlayer-locked" datatype="html">
+        <source>The teams are finalized, players cannot be added or removed.</source>
+        <target>Drużyny są zatwierdzone, nie można dodawać ani usuwać graczy.</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/tournament/tournament-players/tournament-players.component.html</context>
+          <context context-type="linenumber">10,13</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="tourRes-teams" datatype="html">
+        <source>Teams</source>
+        <target>Drużyny</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/tournament/tournament-results/tournament-results.component.html</context>
+          <context context-type="linenumber">60,63</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="tourRes-teamsNotFinalized" datatype="html">
+        <source>The teams must be finalized first (Teams tab)</source>
+        <target>Najpierw należy zatwierdzić drużyny (zakładka Drużyny)</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/tournament/tournament-results/tournament-results.component.ts</context>
+          <context context-type="linenumber">60</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="tourRunds-addTeamConf" datatype="html">
+        <source>Are you sure you want add round played at <x id="PH" equiv-text="round.roundDate"/> for team <x id="PH_1" equiv-text="teamLabel(team)"/>?</source>
+        <target>Czy na pewno chcesz dodać rundę rozegraną <x id="PH" equiv-text="round.roundDate"/> dla drużyny <x id="PH_1" equiv-text="teamLabel(team)"/>?</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/tournament/tournament-rounds/tournament-rounds.component.ts</context>
+          <context context-type="linenumber">71</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="teamRes-showRounds" datatype="html">
+        <source>Show the rounds of the team <x id="team" equiv-text="team"/></source>
+        <target>Pokaż rundy drużyny <x id="team" equiv-text="team"/></target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/tournament/team-results/team-results.component.ts</context>
+          <context context-type="linenumber">54</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="teamRes-hideRounds" datatype="html">
+        <source>Hide the rounds of the team <x id="team" equiv-text="team"/></source>
+        <target>Ukryj rundy drużyny <x id="team" equiv-text="team"/></target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/tournament/team-results/team-results.component.ts</context>
+          <context context-type="linenumber">59</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="teamRes-deleteResult" datatype="html">
+        <source>Delete the result of the team <x id="team" equiv-text="team"/></source>
+        <target>Usuń wynik drużyny <x id="team" equiv-text="team"/></target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/tournament/team-results/team-results.component.ts</context>
+          <context context-type="linenumber">64</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="teamRes-showRound" datatype="html">
+        <source>Show round <x id="no" equiv-text="no"/></source>
+        <target>Pokaż rundę <x id="no" equiv-text="no"/></target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/tournament/team-player-results/team-player-results.component.ts</context>
+          <context context-type="linenumber">44</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="teamRes-editRound" datatype="html">
+        <source>Edit round <x id="no" equiv-text="no"/></source>
+        <target>Edytuj rundę <x id="no" equiv-text="no"/></target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/tournament/team-player-results/team-player-results.component.ts</context>
+          <context context-type="linenumber">48</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="teamRes-deleteRound" datatype="html">
+        <source>Delete round <x id="no" equiv-text="no"/></source>
+        <target>Usuń rundę <x id="no" equiv-text="no"/></target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/tournament/team-player-results/team-player-results.component.ts</context>
+          <context context-type="linenumber">52</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="tour-type" datatype="html">
+        <source>Type</source>
+        <target>Typ</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/tournament/tournaments/tournaments.component.html</context>
+          <context context-type="linenumber">14,18</context>
         </context-group>
       </trans-unit>
     </body>

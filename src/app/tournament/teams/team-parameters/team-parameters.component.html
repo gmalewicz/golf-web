@@ -1,0 +1,16 @@
+<div class="golf-margin-top-15" style="display: flex; flex-wrap: wrap; gap: 8px; align-items: center;">
+  <mat-form-field class="golf-width-210" subscriptSizing="dynamic">
+    <mat-label i18n="@@teams-assignmentLbl">Players assignment</mat-label>
+    <mat-select [ngModel]="assignment()" (ngModelChange)="assignment.set($event)">
+      <mat-option [value]="TeamAssignmentMode.RANDOM" i18n="@@teams-random">Random</mat-option>
+      <mat-option [value]="TeamAssignmentMode.HCP" i18n="@@teams-byHcp">By HCP (balanced)</mat-option>
+    </mat-select>
+  </mat-form-field>
+  <button id="teams-generate" type="button" class="btn btn-success golf-width-160" (click)="generate()"
+    [disabled]="navigationService.teamsLocked() || (navigationService.tournamentPlayers()?.length ?? 0) === 0">
+    <span i18n="@@teams-generate">Generate Teams</span>
+  </button>
+</div>
+@if (notFitting() > 0) {
+  <div class="golf-orange" i18n="@@teams-notFitting">Players not fitting the team size: {{notFitting()}}. Add or remove players in the Players tab.</div>
+}

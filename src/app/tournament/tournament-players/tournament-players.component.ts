@@ -38,6 +38,11 @@ export class TournamentPlayersComponent extends CreateOrSearchDialogBase impleme
   protected dialog: MatDialog;
   navigationService = inject(TournamentNavigationService);
 
+  // players of a team tournament cannot be changed once its teams are finalized
+  playersLocked(): boolean {
+    return this.navigationService.typeConfig().teams && !!this.navigationService.tournament().teamsFinalized;
+  }
+
 
   display: boolean;
 

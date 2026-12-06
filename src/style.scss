@@ -935,6 +935,39 @@ a {
 }
 
 .golf-width-120 { width: 120px; }
+
+// Table cell whose whole area is a button: the cell loses its padding, the button provides it.
+.table td.golf-cell-click,
+.table th.golf-cell-click {
+  padding: 0;
+  height: 1px;
+}
+
+// Icon (or text) button without the default button look, e.g. the show / hide / delete actions in the results tables.
+.golf-icon-button {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  line-height: inherit;
+  cursor: pointer;
+}
+
+.golf-cell-button {
+  display: block;
+  width: 100%;
+  height: 100%;
+  padding: 0.5rem;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  letter-spacing: inherit;
+  text-align: inherit;
+  text-transform: inherit;
+  cursor: pointer;
+}
 .golf-width-150 { width: 150px; }
 .golf-width-160 { width: 160px; }
 .golf-width-210 { width: 210px; }
@@ -970,6 +1003,26 @@ a {
 .table > thead th.golf-col-narrow {
   width: 1%;
   white-space: normal;
+}
+
+// Tournament list on narrow phones (360px): tighter cells and wrapping headers keep all seven columns in view.
+@media (max-width: 400px) {
+  .table.golf-table-compact {
+    > thead th {
+      white-space: normal;
+      letter-spacing: 0;
+      font-size: 0.55rem;
+    }
+
+    > thead th,
+    > tbody td {
+      padding: 0.35rem 0.1rem;
+    }
+
+    > tbody td {
+      font-size: 0.75rem;
+    }
+  }
 }
 
 .center {

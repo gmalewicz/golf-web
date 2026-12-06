@@ -47,7 +47,7 @@
             }
             @if (data().parent === 'roundOnBehalf') {
               <td>
-                <a routerLink="/tournaments/addRound"
+                <a [routerLink]="onBehalfRoute()"
                   [state]="{ data: { course: row, tournament: data().tournament } }"
                   >
                   <fa-icon [icon]="faSearchPlus" class="golf-green"></fa-icon>

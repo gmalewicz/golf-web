@@ -1,10 +1,14 @@
 <div [loading]="!display" loadingSize="lg" loadingColor="text-success" style="min-height: 4rem">
   <div>
+    @if (!playersLocked()) {
     <div>
       <button style="width: 100%" type="button" class="btn btn-success" (click)="onSearchPlayer(undefined)" i18n="@@tournamentPlayer-search">
       Search or create Player
     </button>
     </div>
+    } @else {
+      <div i18n="@@tournamentPlayer-locked">The teams are finalized, players cannot be added or removed.</div>
+    }
     @if (navigationService.tournamentPlayers()?.length > 0) {
       <table id="tee-tbl" class="table table-striped" aria-describedby="Tees">
         <thead>
@@ -12,7 +16,9 @@
             <th id="no">No.</th>
             <th id="nick">Nick</th>
             <th id="whs">HCP</th>
-            <th id="delete" data-html2canvas-ignore="true">Delete</th>
+            @if (!playersLocked()) {
+              <th id="delete" data-html2canvas-ignore="true">Delete</th>
+            }
           </tr>
         </thead>
         <tbody>
@@ -33,6 +39,7 @@
               @if (updWhsInProgress && playerIdx !== idx) {
                 <td>{{ row.whs | number: '1.1-1' }} &nbsp; <fa-icon [icon]="faSearchPlus" class="golf-green"></fa-icon></td>
               }
+              @if (!playersLocked()) {
               @if (!deletePlayerinProgress) {
                 <td (click)="deletePlayer(row, idx)" data-html2canvas-ignore="true" onKeyDown="deletePlayer(row, idx)">
                   <fa-icon [icon]="faMinusCircle" class="golf-green"></fa-icon>
@@ -43,6 +50,7 @@
               }
               @if (deletePlayerinProgress && playerIdx !== idx) {
                 <td> <fa-icon [icon]="faMinusCircle" class="golf-green"></fa-icon></td>
+              }
               }
             </tr>
           }

@@ -1,0 +1,47 @@
+@if (loadFailed()) {
+  <div class="golf-red" id="teams-loadFailed" i18n="@@teams-loadFailed">The teams could not be loaded.</div>
+  <button id="teams-retry" type="button" class="btn btn-success golf-width-120 mt-2" (click)="load()">
+    <span i18n="@@teams-retry">Retry</span>
+  </button>
+} @else if (mode() === undefined) {
+  <div [loading]="true" loadingSize="lg" loadingColor="text-success" style="min-height: 4rem"></div>
+} @else if (mode() === MODE_OWNER_DRAFT) {
+  <app-team-parameters/>
+  <app-team-modification/>
+  @if (!validation().valid) {
+    <div class="golf-red" id="teams-problems">
+      @if (navigationService.teams()?.length === 0) {
+        <div i18n="@@teams-noTeams">No team has been defined.</div>
+      }
+      @if (validation().unassigned.length > 0) {
+        <div i18n="@@teams-unassignedPlayers">Players not assigned to a team: {{validation().unassigned.length}}</div>
+      }
+      @if (validation().invalidTeams.length > 0) {
+        <div i18n="@@teams-invalidTeams">Teams with an invalid number of players: {{validation().invalidTeams.join(', ')}}</div>
+      }
+      <div i18n="@@teams-finalizeBlocked">The teams can be finalized when all players are assigned to valid teams.</div>
+    </div>
+  }
+  <br/>
+  <div style="display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 8px;">
+    <button id="teams-save" type="button" class="btn btn-success golf-width-160" [loading]="saveInProgress()"
+      [disabled]="mutationInProgress()" (click)="saveTeams()">
+      <span i18n="@@teams-save">Save Teams</span>
+    </button>
+    <button id="teams-finalize" type="button" class="btn btn-success golf-width-160" [loading]="finalizeInProgress()"
+      [disabled]="mutationInProgress() || !validation().valid" (click)="finalizeTeams()">
+      <span i18n="@@teams-finalize">Finalize Teams</span>
+    </button>
+    <button id="teams-delete" type="button" class="btn btn-success golf-width-160" [loading]="deleteInProgress()"
+      [disabled]="mutationInProgress()" (click)="deleteTeams()">
+      <span i18n="@@teams-delete">Delete Teams</span>
+    </button>
+  </div>
+} @else if (mode() === MODE_OWNER_FINALIZED || mode() === MODE_PLAYER_FINALIZED) {
+  @if (mode() === MODE_OWNER_FINALIZED) {
+    <div class="golf-margin-top mb-3" i18n="@@teams-final">Teams are final and cannot be changed.</div>
+  }
+  <app-team-preview/>
+} @else {
+  <h2 id="teams-notDefined" i18n="@@teams-notDefined">Teams have not been defined yet</h2>
+}
