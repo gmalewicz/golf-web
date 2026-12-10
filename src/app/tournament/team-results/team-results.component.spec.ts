@@ -119,7 +119,7 @@ describe('TeamResultsComponent', () => {
     component.showRounds(navigationService.tournamentResults()[0]);
     fixture.detectChanges();
 
-    const labels = Array.from<HTMLElement>(fixture.nativeElement.querySelectorAll('app-team-player-results fa-icon[role="button"]'))
+    const labels = Array.from<HTMLElement>(fixture.nativeElement.querySelectorAll('app-team-player-results fa-icon[role="button"], app-team-player-results button[aria-label]'))
       .map(icon => icon.getAttribute('aria-label'));
     expect(labels).toEqual(['Show round 1', 'Edit round 1', 'Delete round 1']);
   });
@@ -147,7 +147,7 @@ describe('TeamResultsComponent', () => {
     component.showRounds(navigationService.tournamentResults()[0]);
     fixture.detectChanges();
     const ownerActions = () => fixture.nativeElement.querySelectorAll('#team-results-tbl button[aria-label^="Delete"], app-team-player-results fa-icon[aria-label^="Edit"]').length;
-    expect(ownerActions()).toBe(5);
+    expect(ownerActions()).toBe(6);
 
     navigationService.setTournamentClosed(1);
     fixture.detectChanges();
