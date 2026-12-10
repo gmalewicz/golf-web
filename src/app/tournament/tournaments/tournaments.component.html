@@ -2,15 +2,17 @@
   <div>
     <h2 i18n="@@tour-lst">List of tournaments:</h2>
     <br/>
-    <table class="table table-striped" aria-describedby="Tournament list">
+    <div class="table-responsive">
+    <table class="table table-striped golf-table-compact" aria-describedby="Tournament list">
       <thead>
         <tr>
           <th id="nav"></th>
           <th id="name" i18n="@@tour-name">Name</th>
-          <th id="sDate" i18n="@@tour-startdDate">Start Date</th>
-          <th id="eDate" i18n="@@tour-enddDate">End Date</th>
+          <th id="sDate" class="golf-col-narrow" i18n="@@tour-startdDate">Start Date</th>
+          <th id="eDate" class="golf-col-narrow" i18n="@@tour-enddDate">End Date</th>
           <th id="bResults" class="golf-col-narrow" i18n="@@tour-bestRnd">Best rounds</th>
           <th id="bStatus">Status</th>
+          <th id="tType" i18n="@@tour-type">Type</th>
         </tr>
       </thead>
       <tbody>
@@ -36,24 +38,22 @@
             @if (tournament.status === statusClose) {
               <td i18n="@@tour-close">Closed</td>
             }
+            <td>{{ typeLabel(tournament) }}</td>
           </tr>
         }
       </tbody>
     </table>
-    <div>
-      <br />
+    </div>
+    <div class="d-flex flex-wrap gap-2 mt-3">
       <button type="button" class="btn btn-success" routerLink="/home" i18n="@@tour-cancel">
       Cancel
     </button>
-      &nbsp;
       <button type="button" class="btn btn-success" (click)="onPrevious()" [disabled]="page === 0" i18n="@@tour-previous">
       Previous
     </button>
-      &nbsp;
       <button type="button" class="btn btn-success" (click)="onNext()" [disabled]="tournaments === undefined || tournaments.length < PAGE_SIZE" i18n="@@tour-next">
       Next
     </button>
-      &nbsp;
       <button type="button" class="btn btn-success" routerLink= "addTournament" i18n="@@tour-add">
       Add
     </button>

@@ -222,6 +222,8 @@ export class AddRoundComponent implements OnInit {
     this.tee = null;
     this.f.nickDropDown.setValue(undefined);
     this.f.nickDropDown.enable();
+    // the previously selected tee must not stay displayed: teeChange() is not fired when the same tee is selected again
+    this.f.teeDropDown.setValue('');
     this.f.teeDropDown.enable();
     this.submitted = false;
   }

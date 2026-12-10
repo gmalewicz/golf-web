@@ -15,6 +15,7 @@ import { tap } from "rxjs/operators";
 import { FaIconComponent } from "@fortawesome/angular-fontawesome";
 import { RouterLink } from "@angular/router";
 import { Tournament } from "@/tournament/_models/tournament";
+import { tournamentTypeConfig } from "@/tournament/_helpers/tournament-type.registry";
 import { LoadingDirective } from "@/_helpers/directives/LoadingDirective";
 
 @Component({
@@ -45,6 +46,8 @@ export class ListCoursesComponent implements OnInit {
     if (tab === 2) return c.all ?? [];
     return [];
   });
+  // the on-behalf entry screen depends on the tournament type
+  readonly onBehalfRoute = computed(() => tournamentTypeConfig(this.data().tournament).addRoundOnBehalfRoute);
 
   readonly faSearchPlus: IconDefinition = faSearchPlus;
   readonly faMinusCircle: IconDefinition = faMinusCircle;

@@ -14,6 +14,11 @@ export interface Tournament {
   playHcpMultiplayer?: number,
   maxPlayHcp?: number
   canUpdateHcp?: boolean
+  // TournamentType, a missing type means stroke play
+  type?: number;
+  // TeamSizeMode, Texas Scramble only
+  teamSizeMode?: number;
+  teamsFinalized?: boolean;
 }
 
 export const TournamentStatus = {

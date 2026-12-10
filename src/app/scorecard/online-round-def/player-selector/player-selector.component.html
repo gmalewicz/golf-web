@@ -33,6 +33,8 @@
           <div>
             @if (noOfPlayersSgn() === 3) {
               <span i18n="@@onlnRndDef-texasAllowance3">1 team of 3 players: 30% / 20% / 10%</span>
+            } @else if (noOfPlayersSgn() === 2) {
+              <span i18n="@@onlnRndDef-texasAllowance2">1 team of 2 players: 35% / 15%</span>
             } @else {
               <span i18n="@@onlnRndDef-texasAllowance4">2 teams of 2 players: 35% / 15%</span>
             }
@@ -49,7 +51,7 @@
           <button class="btn btn-outline-success" [ngClass]="{active: noOfPlayersSgn() === 1, disabled: isTeamFormat()}"
           i18n="@@onlnRndDef-p1Btn" (click)="onPlayers(1)">1 player</button>
           
-          <button class="btn btn-outline-success" [ngClass]="{active: noOfPlayersSgn() === 2, disabled: isTeamFormat() }"
+          <button class="btn btn-outline-success" [ngClass]="{active: noOfPlayersSgn() === 2, disabled: isTeamFormat() && formatSgn() !== Format.TEXAS_SCRAMBLE }"
           i18n="@@onlnRndDef-p2Btn" (click)="onPlayers(2)">2 players</button>
           
           <button class="btn btn-outline-success" [ngClass]="{active: noOfPlayersSgn() === 3}"
