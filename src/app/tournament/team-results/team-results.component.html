@@ -15,12 +15,12 @@
             <span class="spinner-border spinner-border-sm mr-1"></span>
           }
           @if (rounds()[result.id!]) {
-            <button type="button" class="golf-icon-button" data-html2canvas-ignore="true"
+            <button type="button" class="golf-icon-button"
               [attr.aria-label]="hideRoundsLabel(result)" (click)="hideRounds(result)">
               <fa-icon [icon]="faSearchMinus" class="golf-green" aria-hidden="true"></fa-icon>
             </button>
           } @else {
-            <button type="button" class="golf-icon-button" data-html2canvas-ignore="true"
+            <button type="button" class="golf-icon-button"
               [attr.aria-label]="showRoundsLabel(result)" (click)="showRounds(result)">
               <fa-icon [icon]="faSearchPlus" class="golf-green" aria-hidden="true"></fa-icon>
             </button>
@@ -38,7 +38,7 @@
           {{result.playedRounds}}
           @if (ownerOfOpenTournament()) {
             <span>
-              <button type="button" class="golf-icon-button" data-html2canvas-ignore="true"
+              <button type="button" class="golf-icon-button"
                 [attr.aria-label]="deleteResultLabel(result)" (click)="deleteResult(result.id!)">
                 <fa-icon [icon]="faMinusCircle" class="golf-green" aria-hidden="true"></fa-icon>
               </button>

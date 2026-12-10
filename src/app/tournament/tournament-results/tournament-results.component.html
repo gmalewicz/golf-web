@@ -23,7 +23,7 @@
   }
   <br/>
   <br/>
-  <ul class="nav nav-tabs" id="myTab" data-html2canvas-ignore="true">
+  <ul class="nav nav-tabs" id="myTab">
     @if (hasTab('strokePlayResults')) {
     <li class="nav-item">
       <button class="nav-link active" id="stbNet-tab" data-bs-toggle="tab" data-bs-target="#stbNet" type="button"
@@ -103,14 +103,14 @@
                   @if (rndSpinner[i]) {
                     <span class="spinner-border spinner-border-sm mr-1"></span>
                   }
-                  <fa-icon [icon]="faSearchPlus" class="golf-green" data-html2canvas-ignore="true" (click)="showPlayerDetails(tournamentResult, i)" onKeyDown="showPlayerDetails(tournamentResult, i)" tabindex="-1"></fa-icon>
+                  <fa-icon [icon]="faSearchPlus" class="golf-green" (click)="showPlayerDetails(tournamentResult, i)" onKeyDown="showPlayerDetails(tournamentResult, i)" tabindex="-1"></fa-icon>
                   &nbsp;
                   {{i + 1}}
                 </td>
               }
               @if (displayRound[i] === true) {
                 <td [ngClass]="{'golf-red': i === 0, 'golf-orange': i === 1, 'golf-gold': i === 2}">
-                  <fa-icon [icon]="faSearchMinus" class="golf-green" data-html2canvas-ignore="true" (click)="hidePlayerDetails(i)" onKeyDown="hidePlayerDetails(i)" tabindex="-2"></fa-icon>
+                  <fa-icon [icon]="faSearchMinus" class="golf-green" (click)="hidePlayerDetails(i)" onKeyDown="hidePlayerDetails(i)" tabindex="-2"></fa-icon>
                   &nbsp;
                   {{i + 1}}
                 </td>
@@ -134,7 +134,7 @@
                 {{ tournamentResult.playedRounds}}
                 @if (navigationService.tournament().player.id === playerId && navigationService.tournament().status === false) {
                   <span>
-                    <fa-icon [icon]="faMinusCircle" class="golf-green" data-html2canvas-ignore="true" (click)="deleteResult(tournamentResult.id)" onKeyDown="deleteResult(tournamentResult.id)" tabindex="-3"></fa-icon>
+                    <fa-icon [icon]="faMinusCircle" class="golf-green" (click)="deleteResult(tournamentResult.id)" onKeyDown="deleteResult(tournamentResult.id)" tabindex="-3"></fa-icon>
                   </span>
                 }
               </td>
@@ -172,14 +172,14 @@
                   @if (rndSpinner[i]) {
                     <span class="spinner-border spinner-border-sm mr-1"></span>
                   }
-                  <fa-icon [icon]="faSearchPlus" class="golf-green" data-html2canvas-ignore="true" (click)="showPlayerDetails(tournamentResult, i)" onKeyDown="showPlayerDetails(tournamentResult, i)" tabindex="-4"></fa-icon>
+                  <fa-icon [icon]="faSearchPlus" class="golf-green" (click)="showPlayerDetails(tournamentResult, i)" onKeyDown="showPlayerDetails(tournamentResult, i)" tabindex="-4"></fa-icon>
                   &nbsp;
                   {{i + 1}}
                 </td>
               }
               @if (displayRound[i] === true) {
                 <td [ngClass]="{'golf-red': i === 0, 'golf-orange': i === 1, 'golf-gold': i === 2}">
-                  <fa-icon [icon]="faSearchMinus" class="golf-green" data-html2canvas-ignore="true" (click)="hidePlayerDetails(i)" onKeyDown="hidePlayerDetails(i)" tabindex="-5"></fa-icon>
+                  <fa-icon [icon]="faSearchMinus" class="golf-green" (click)="hidePlayerDetails(i)" onKeyDown="hidePlayerDetails(i)" tabindex="-5"></fa-icon>
                   &nbsp;
                   {{i + 1}}
                 </td>
@@ -203,7 +203,7 @@
                 {{ tournamentResult.playedRounds}}
                 @if (navigationService.tournament().player.id === playerId && navigationService.tournament().status === false) {
                   <span>
-                    <fa-icon [icon]="faMinusCircle" class="golf-green" data-html2canvas-ignore="true" (click)="deleteResult(tournamentResult.id)" onKeyDown="deleteResult(tournamentResult.id)" tabindex="-6"></fa-icon>
+                    <fa-icon [icon]="faMinusCircle" class="golf-green" (click)="deleteResult(tournamentResult.id)" onKeyDown="deleteResult(tournamentResult.id)" tabindex="-6"></fa-icon>
                   </span>
                 }
               </td>
@@ -240,14 +240,14 @@
                   @if (rndSpinner[i]) {
                     <span class="spinner-border spinner-border-sm mr-1"></span>
                   }
-                  <fa-icon [icon]="faSearchPlus" class="golf-green" data-html2canvas-ignore="true" (click)="showPlayerDetails(tournamentResult, i)" onKeyDown="showPlayerDetails(tournamentResult, i)" tabindex="-7"></fa-icon>
+                  <fa-icon [icon]="faSearchPlus" class="golf-green" (click)="showPlayerDetails(tournamentResult, i)" onKeyDown="showPlayerDetails(tournamentResult, i)" tabindex="-7"></fa-icon>
                   &nbsp;
                   {{i + 1}}
                 </td>
               }
               @if (displayRound[i] === true) {
                 <td [ngClass]="{'golf-red': i === 0, 'golf-orange': i === 1, 'golf-gold': i === 2}">
-                  <fa-icon [icon]="faSearchMinus" class="golf-green" data-html2canvas-ignore="true" (click)="hidePlayerDetails(i)" onKeyDown="hidePlayerDetails(i)" tabindex="-8"></fa-icon>
+                  <fa-icon [icon]="faSearchMinus" class="golf-green" (click)="hidePlayerDetails(i)" onKeyDown="hidePlayerDetails(i)" tabindex="-8"></fa-icon>
                   &nbsp;
                   {{i + 1}}
                 </td>
@@ -271,7 +271,7 @@
                 {{ tournamentResult.playedRounds}}
                 @if (navigationService.tournament().player.id === playerId && navigationService.tournament().status === false) {
                   <span>
-                    <fa-icon [icon]="faMinusCircle" class="golf-green" data-html2canvas-ignore="true" (click)="deleteResult(tournamentResult.id)" onKeyDown="deleteResult(tournamentResult.id)" tabindex="-9"></fa-icon>
+                    <fa-icon [icon]="faMinusCircle" class="golf-green" (click)="deleteResult(tournamentResult.id)" onKeyDown="deleteResult(tournamentResult.id)" tabindex="-9"></fa-icon>
                   </span>
                 }
               </td>
@@ -308,14 +308,14 @@
                   @if (rndSpinner[i]) {
                     <span class="spinner-border spinner-border-sm mr-1"></span>
                   }
-                  <fa-icon [icon]="faSearchPlus" class="golf-green" data-html2canvas-ignore="true" (click)="showPlayerDetails(tournamentResult, i)" onKeyDown="showPlayerDetails(tournamentResult, i)" tabindex="-10"></fa-icon>
+                  <fa-icon [icon]="faSearchPlus" class="golf-green" (click)="showPlayerDetails(tournamentResult, i)" onKeyDown="showPlayerDetails(tournamentResult, i)" tabindex="-10"></fa-icon>
                   &nbsp;
                   {{i + 1}}
                 </td>
               }
               @if (displayRound[i] === true) {
                 <td [ngClass]="{'golf-red': i === 0, 'golf-orange': i === 1, 'golf-gold': i === 2}">
-                  <fa-icon [icon]="faSearchMinus" class="golf-green" data-html2canvas-ignore="true" (click)="hidePlayerDetails(i)" onKeyDown="hidePlayerDetails(i)" tabindex="-11"></fa-icon>
+                  <fa-icon [icon]="faSearchMinus" class="golf-green" (click)="hidePlayerDetails(i)" onKeyDown="hidePlayerDetails(i)" tabindex="-11"></fa-icon>
                   &nbsp;
                   {{i + 1}}
                 </td>
@@ -339,7 +339,7 @@
                 {{ tournamentResult.playedRounds}}
                 @if (navigationService.tournament().player.id === playerId  && navigationService.tournament().status === false) {
                   <span>
-                    <fa-icon [icon]="faMinusCircle" class="golf-green" data-html2canvas-ignore="true" (click)="deleteResult(tournamentResult.id)" onKeyDown="deleteResult(tournamentResult.id)" tabindex="-12"></fa-icon>
+                    <fa-icon [icon]="faMinusCircle" class="golf-green" (click)="deleteResult(tournamentResult.id)" onKeyDown="deleteResult(tournamentResult.id)" tabindex="-12"></fa-icon>
                   </span>
                 }
               </td>

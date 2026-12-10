@@ -135,7 +135,7 @@ describe('AddTeamRoundComponent', () => {
     component.score.set(new Array(18).fill('4'));
     fixture.detectChanges();
 
-    expect(fixture.nativeElement.querySelectorAll('#teamRound-tbl tbody tr').length).toBe(2);
+    expect(fixture.nativeElement.querySelectorAll('#teamRound-tbl tbody tr')).toHaveSize(2);
     expect(component.buildTeamRound()).toEqual({
       courseId: 3,
       strokes: new Array(18).fill(4),

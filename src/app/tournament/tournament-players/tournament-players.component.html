@@ -17,7 +17,7 @@
             <th id="nick">Nick</th>
             <th id="whs">HCP</th>
             @if (!playersLocked()) {
-              <th id="delete" data-html2canvas-ignore="true">Delete</th>
+              <th id="delete">Delete</th>
             }
           </tr>
         </thead>
@@ -30,7 +30,7 @@
                 <td (click)="updateWHS(idx)" onKeyDown="updateWHS(idx)">
                   {{ row.whs | number: '1.1-1'}}
                   &nbsp;
-                  <fa-icon [icon]="faSearchPlus" class="golf-green" data-html2canvas-ignore="true"></fa-icon>
+                  <fa-icon [icon]="faSearchPlus" class="golf-green"></fa-icon>
                 </td>
               }
               @if (updWhsInProgress && playerIdx === idx) {
@@ -41,7 +41,7 @@
               }
               @if (!playersLocked()) {
               @if (!deletePlayerinProgress) {
-                <td (click)="deletePlayer(row, idx)" data-html2canvas-ignore="true" onKeyDown="deletePlayer(row, idx)">
+                <td (click)="deletePlayer(row, idx)" onKeyDown="deletePlayer(row, idx)">
                   <fa-icon [icon]="faMinusCircle" class="golf-green"></fa-icon>
                 </td>
               }

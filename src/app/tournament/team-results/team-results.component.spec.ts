@@ -135,7 +135,7 @@ describe('TeamResultsComponent', () => {
     fixture.detectChanges();
 
     expect(fixture.nativeElement.querySelector('app-team-player-results').textContent).toContain('Test course');
-    expect(fixture.nativeElement.querySelectorAll('app-team-player-results fa-icon[role="button"]').length).toBe(0);
+    expect(fixture.nativeElement.querySelectorAll('app-team-player-results fa-icon[role="button"]')).toHaveSize(0);
   });
 
   it('should hide the owner actions of the results and rounds when the tournament is closed', () => {
@@ -163,7 +163,7 @@ describe('TeamResultsComponent', () => {
     const labels = () => Array.from<HTMLButtonElement>(fixture.nativeElement.querySelectorAll('#team-results-tbl tbody tr:first-child button'))
       .map(button => button.getAttribute('aria-label'));
 
-    expect(fixture.nativeElement.querySelectorAll('#team-results-tbl [role="button"]').length).toBe(0);
+    expect(fixture.nativeElement.querySelectorAll('#team-results-tbl [role="button"]')).toHaveSize(0);
     expect(labels()).toEqual(['Show the rounds of the team Greg/Gosia', 'Delete the result of the team Greg/Gosia']);
 
     fixture.nativeElement.querySelector('#team-results-tbl tbody tr:first-child button').click();

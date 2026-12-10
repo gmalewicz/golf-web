@@ -183,9 +183,9 @@ export function teamLabel(team: TournamentTeam | undefined): string {
  * bestRounds > 0 the teams that played at least bestRounds rounds first; then Strokes Net ascending and more played
  * rounds. Teams below bestRounds are ordered by played rounds first. The input list is not modified.
  */
-export function sortTeamResults(results: TournamentResult[], bestRounds: number | undefined): TournamentResult[] {
+export function sortTeamResults(results: TournamentResult[], bestRounds = 0): TournamentResult[] {
 
-  const limit = bestRounds ?? 0;
+  const limit = bestRounds;
   const incomplete = (result: TournamentResult) => limit > 0 && result.playedRounds < limit;
 
   return [...results].sort((r1, r2) => {
@@ -208,10 +208,10 @@ export function sortTeamResults(results: TournamentResult[], bestRounds: number 
  * Places of the results in the ranking order (see sortTeamResults); results with the same Strokes Net in the same
  * group (with or without a counting round, below the number of best rounds) share the place.
  */
-export function resultPlaces(results: TournamentResult[], bestRounds: number | undefined): number[] {
+export function resultPlaces(results: TournamentResult[], bestRounds = 0): number[] {
 
   const key = (result: TournamentResult) => {
-    const incomplete = (bestRounds ?? 0) > 0 && result.playedRounds < bestRounds!;
+    const incomplete = bestRounds > 0 && result.playedRounds < bestRounds;
     return [result.strokeRounds === 0, incomplete, incomplete ? result.playedRounds : 0, result.strokesNetto].join('|');
   };
 
