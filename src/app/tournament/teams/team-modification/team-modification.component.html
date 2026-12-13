@@ -1,0 +1,69 @@
+<div class="golf-margin-top mb-3" i18n="@@teams-modInfo">Click a player and then another player to swap them, or a team to move the player into it.</div>
+<table id="teams-tbl" class="table table-striped" aria-describedby="teams">
+  <thead>
+    <tr>
+      <th id="team" i18n="@@teams-team">Team</th>
+      <th id="player" i18n="@@teams-player">Player</th>
+      <th id="whs">HCP</th>
+      <th id="allowance" i18n="@@teams-allowance">Allowance</th>
+      <th id="index" i18n="@@teams-index">Team HCP</th>
+    </tr>
+  </thead>
+  <tbody>
+    @for (team of teams(); track team.teamNumber; let t = $index) {
+      @for (player of team.players; track player.playerId; let p = $index) {
+        <tr>
+          @if (p === 0) {
+            <td class="golf-thick golf-cell-click" [attr.rowspan]="team.players.length"
+              [ngClass]="{'golf-red': isInvalid(team), 'highlight': selected() !== undefined}">
+              <button type="button" class="golf-cell-button" (click)="selectTeam(team.teamNumber)">
+                {{team.teamNumber}}
+                @if (isInvalid(team)) {
+                  <span i18n="@@teams-invalid">(invalid)</span>
+                }
+              </button>
+            </td>
+          }
+          <td class="golf-cell-click" [ngClass]="{'golf-background-red': selected() === player.playerId}">
+            <button type="button" class="golf-cell-button" (click)="selectPlayer(player.playerId)">{{player.nick}}</button>
+          </td>
+          <td [ngClass]="{'golf-background-red': selected() === player.playerId}">{{whs(player.playerId)}}</td>
+          <td>
+            @if (indexes()[t]) {
+              {{indexes()[t]!.allowances[p]}}%
+            }
+          </td>
+          @if (p === 0) {
+            <td [attr.rowspan]="team.players.length">{{indexes()[t]?.index}}</td>
+          }
+        </tr>
+      }
+    }
+    <tr>
+      <td class="golf-thick golf-cell-click" [ngClass]="{'highlight': selected() !== undefined}">
+        <button type="button" class="golf-cell-button" (click)="selectTeam(NEW_TEAM)" i18n="@@teams-newTeam">+ New team</button>
+      </td>
+      <td colspan="4"></td>
+    </tr>
+  </tbody>
+</table>
+
+<table id="teams-unassigned-tbl" class="table table-striped" aria-describedby="unassigned players">
+  <thead>
+    <tr>
+      <th id="unassigned" class="golf-cell-click" [ngClass]="{'highlight': selected() !== undefined}" colspan="2">
+        <button type="button" class="golf-cell-button" (click)="selectTeam(UNASSIGNED)" i18n="@@teams-unassigned">Not assigned players</button>
+      </th>
+    </tr>
+  </thead>
+  <tbody>
+    @for (player of validation().unassigned; track player.playerId) {
+      <tr>
+        <td class="golf-cell-click" [ngClass]="{'golf-background-red': selected() === player.playerId}">
+          <button type="button" class="golf-cell-button" (click)="selectPlayer(player.playerId)">{{player.nick}}</button>
+        </td>
+        <td [ngClass]="{'golf-background-red': selected() === player.playerId}">{{player.whs}}</td>
+      </tr>
+    }
+  </tbody>
+</table>

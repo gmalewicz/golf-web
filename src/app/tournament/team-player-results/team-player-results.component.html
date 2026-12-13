@@ -1,0 +1,57 @@
+<table class="table table-hover" aria-describedby="team tournament details">
+  <thead>
+    <tr>
+      <th id="teamRndNo" i18n="@@tourRes-no">No</th>
+      <th id="teamRndCourse" i18n="@@tourRes-course">Course</th>
+      <th id="teamRndIndex" i18n="@@teamRes-teamIndex">HCP</th>
+      <th id="teamRndHcp" i18n="@@teamRes-playingHcp">Playing HCP</th>
+      <th id="teamRndStr" i18n="@@tourRes-strGross">Strokes</th>
+      <th id="teamRndStrNet" i18n="@@tourRes-strNet">Strokes Net</th>
+      @if (ownerOfOpenTournament()) {
+        <th id="teamRndActions"></th>
+      }
+    </tr>
+  </thead>
+  <tbody>
+    @for (tournamentRound of tournamentRounds(); track tournamentRound.id; let j = $index) {
+      <tr>
+        <td>{{j + 1}}</td>
+        <td>
+          @if (tournamentRound.roundId) {
+            <fa-icon [icon]="faSearchPlus" class="golf-green" role="button" tabindex="0"
+              [attr.aria-label]="showRoundLabel(j + 1)"
+              (click)="showRound(tournamentRound.roundId)" (keydown.enter)="showRound(tournamentRound.roundId)"></fa-icon>
+            &nbsp;
+            @if (ownerOfOpenTournament()) {
+              <fa-icon [icon]="faPencil" class="golf-green" role="button" tabindex="0"
+                [attr.aria-label]="editRoundLabel(j + 1)"
+                (click)="editRound(tournamentRound)" (keydown.enter)="editRound(tournamentRound)"></fa-icon>
+              &nbsp;
+            }
+          }
+          {{tournamentRound.courseName}}
+        </td>
+        <td>{{tournamentRound.hcp}}</td>
+        <td>{{tournamentRound.playingHcp}}</td>
+        @if (tournamentRound.strokes) {
+          <td>{{tournamentRound.strokesBrutto}}</td>
+          <td>{{tournamentRound.strokesNetto}}</td>
+        } @else {
+          <td>x</td>
+          <td>x</td>
+        }
+        @if (ownerOfOpenTournament()) {
+          <td>
+            @if (tournamentRound.roundId) {
+              <button type="button" class="btn btn-link p-0 border-0 golf-green"
+                [attr.aria-label]="deleteRoundLabel(j + 1)"
+                (click)="deleteRound(tournamentRound.roundId)">
+                <fa-icon [icon]="faMinusCircle" aria-hidden="true"></fa-icon>
+              </button>
+            }
+          </td>
+        }
+      </tr>
+    }
+  </tbody>
+</table>

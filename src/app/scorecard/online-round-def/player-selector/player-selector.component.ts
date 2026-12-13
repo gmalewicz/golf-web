@@ -279,6 +279,9 @@ export class PlayerSelectorComponent extends CreateOrSearchDialogBase implements
       this.teamSgn.set([1,1,1]);
     } else if (this.isTeamFormat() && players === 4) {
       this.teamSgn.set([1,1,2,2]);
+    } else if (this.formatSgn() === Format.TEXAS_SCRAMBLE && players === 2) {
+      // a Texas Scramble team of 2 players can play alone (CR-08)
+      this.teamSgn.set([1,1]);
     }
   }
     

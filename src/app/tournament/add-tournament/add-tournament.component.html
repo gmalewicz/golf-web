@@ -1,8 +1,8 @@
 <h2 i18n="@@addTour-header">Add the new tournament:</h2>
 
-<form [formGroup]="addTournamentForm">
-  <div class="col-auto">
-    <mat-form-field [style.width.px]=300>
+<form [formGroup]="addTournamentForm" class="row g-3 w-100" style="max-width: 500px">
+  <div class="col-12">
+    <mat-form-field class="w-100">
       <mat-label i18n="@@addTour-name">Tournament name</mat-label>
       <input matInput id="name" aria-label="Tournament name" maxlength="100" [formControlName]="'name'"/>
       @if (submitted && f.name.errors) {
@@ -15,8 +15,8 @@
       }
     </mat-form-field>
   </div>
-  <div class="col-auto">
-    <mat-form-field [style.width.px]=300>
+  <div class="col-12">
+    <mat-form-field class="w-100">
       <mat-label i18n="@@addTour-startDate">Start date (YYYY/MM/DD)</mat-label>
       <input matInput id="startDate" aria-label="Start date" maxlength="100" [formControlName]="'startDate'"/>
       @if (submitted && f.startDate.errors) {
@@ -29,8 +29,8 @@
       }
     </mat-form-field>
   </div>
-  <div class="col-auto">
-    <mat-form-field [style.width.px]=300>
+  <div class="col-12">
+    <mat-form-field class="w-100">
       <mat-label i18n="@@addTour-endDate">End date (YYYY/MM/DD)</mat-label>
       <input matInput id="endDate" aria-label="End date" maxlength="100" [formControlName]="'endDate'"/>
       @if (submitted && f.endDate.errors) {
@@ -43,46 +43,42 @@
       }
     </mat-form-field>
   </div>
-  <div class="col-auto">
-    <mat-form-field [style.width.px]=300>
-      <mat-label i18n="@@addTour-noBestRnd">No. of best rounds (0 - all)</mat-label>
-      <input matInput id="bestRounds" aria-label="No. of best rounds" maxlength="100" [formControlName]="'bestRounds'"/>
-      @if (submitted && f.bestRounds.errors) {
-
-        @if (f.bestRounds.errors.required) {
-          <mat-error i18n="@@addTour-noBestRndReq">No. of best rounds is required</mat-error>
-        }
-        @if (f.bestRounds.errors.min) {
-          <mat-error i18n="@@addTour-noBestRndTooShrt">No. of best rounds must be greater or equal 0</mat-error>
-        }
-        @if (f.bestRounds.errors.max) {
-          <mat-error i18n="@@addTour-noBestRndTooBig">No. of best rounds must be lower or equal 10</mat-error>
-        }
-      }
+  <div class="col-12">
+    <mat-form-field class="w-100">
+      <mat-label i18n="@@tourType-type">Tournament type</mat-label>
+      <mat-select id="type" aria-label="Tournament type" [formControlName]="'type'">
+        <mat-option [value]="'' + TournamentType.STROKE_PLAY" i18n="@@tourType-strokePlay">Stroke play</mat-option>
+        <mat-option [value]="'' + TournamentType.TEXAS_SCRAMBLE" i18n="@@tourType-texasScramble">Texas Scramble</mat-option>
+      </mat-select>
     </mat-form-field>
   </div>
 
-  <div class="row golf-margin-top">
-    <label for="playHcpMultiplayer"><span i18n="@@addTour-plyMplr">Playing HCP Multiplayer</span></label>
-    <div class="col">
-      <input type="radio" name="playHcpMultiplayer" id="playHcpMultiplayer1" value="1" formControlName="playHcpMultiplayer"
-        class="form-check-input form-check-input-green" checked>
-      <label class="custom-control-label green" for="playHcpMultiplayer1">100%</label>
-      &nbsp;
-      <input type="radio" name="playHcpMultiplayer" id="playHcpMultiplayer2" value="0.75" formControlName="playHcpMultiplayer"
-        class="form-check-input form-check-input-green">
-      <label class="custom-control-label green" for="playHcpMultiplayer2">75% (3/4)</label>
-      &nbsp;
-      <input type="radio" name="playHcpMultiplayer" id="playHcpMultiplayer3" value="0.50" formControlName="playHcpMultiplayer"
-        class="form-check-input form-check-input-green">
-      <label class="custom-control-label green" for="playHcpMultiplayer3">50% (1/2)</label>
+  @if (isTexasScramble()) {
+    <div class="col-12">
+      <mat-form-field class="w-100">
+        <mat-label i18n="@@tourType-teamSize">Team size</mat-label>
+        <mat-select id="teamSizeMode" aria-label="Team size" [formControlName]="'teamSizeMode'">
+          <mat-option [value]="'' + TeamSizeMode.TWO" i18n="@@tourType-teamSize2">2 players</mat-option>
+          <mat-option [value]="'' + TeamSizeMode.THREE" i18n="@@tourType-teamSize3">3 players</mat-option>
+          <mat-option [value]="'' + TeamSizeMode.MIXED" i18n="@@tourType-teamSizeMixed">Mixed (2 or 3 players)</mat-option>
+        </mat-select>
+      </mat-form-field>
     </div>
+    <div class="col-12 form-text mt-0" i18n="@@tourType-texasInfo">Team handicap: 35% / 15% for 2 players, 30% / 20% / 10% for 3 players (from the lowest to the highest handicap).</div>
+  } @else {
+  <div class="col-12">
+    <mat-form-field class="w-100">
+      <mat-label i18n="@@addTour-plyMplr">Playing HCP Multiplayer</mat-label>
+      <mat-select id="playHcpMultiplayer" aria-label="Playing HCP Multiplayer" [formControlName]="'playHcpMultiplayer'">
+        <mat-option value="1">100%</mat-option>
+        <mat-option value="0.75">75% (3/4)</mat-option>
+        <mat-option value="0.50">50% (1/2)</mat-option>
+      </mat-select>
+    </mat-form-field>
   </div>
 
-  <br/>
-
-  <div class="col-auto">
-    <mat-form-field [style.width.px]=300>
+  <div class="col-12">
+    <mat-form-field class="w-100">
       <mat-label i18n="@@addTour-maxPlayHcp">Max. playing Hcp</mat-label>
       <input matInput id="maxPlayHcp" aria-label="Max playing Hcp" maxlength="4" [formControlName]="'maxPlayHcp'"/>
       @if (submitted && f.maxPlayHcp.errors) {
@@ -102,10 +98,29 @@
       }
     </mat-form-field>
   </div>
+  }
 
-  <div class="col-auto">
-    <input type="checkbox" class="form-check-input form-check-input-green" id="canUpdateHcp" formControlName="canUpdateHcp">
-    <label for="canUpdateHcp">&nbsp; <span i18n="@@addTour-canUpdateHcpCheckbox">HCP can be updated between rounds</span></label>
+  <div class="col-12">
+    <mat-form-field class="w-100">
+      <mat-label i18n="@@addTour-noBestRnd">No. of best rounds (0 - all)</mat-label>
+      <input matInput id="bestRounds" aria-label="No. of best rounds" maxlength="100" [formControlName]="'bestRounds'"/>
+      @if (submitted && f.bestRounds.errors) {
+        @if (f.bestRounds.errors.required) {
+          <mat-error i18n="@@addTour-noBestRndReq">No. of best rounds is required</mat-error>
+        }
+        @if (f.bestRounds.errors.min) {
+          <mat-error i18n="@@addTour-noBestRndTooShrt">No. of best rounds must be greater or equal 0</mat-error>
+        }
+        @if (f.bestRounds.errors.max) {
+          <mat-error i18n="@@addTour-noBestRndTooBig">No. of best rounds must be lower or equal 10</mat-error>
+        }
+      }
+    </mat-form-field>
+  </div>
+
+  <div class="col-12 d-flex align-items-start gap-2">
+    <input type="checkbox" class="form-check-input form-check-input-green flex-shrink-0" id="canUpdateHcp" formControlName="canUpdateHcp">
+    <label for="canUpdateHcp" i18n="@@addTour-canUpdateHcpCheckbox">HCP can be updated between rounds</label>
   </div>
 </form>
 <br/>

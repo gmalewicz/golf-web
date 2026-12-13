@@ -1,6 +1,6 @@
 import { Component, inject, ChangeDetectionStrategy } from '@angular/core';
 import { FormBuilder, FormGroup, Validators, ReactiveFormsModule } from '@angular/forms';
-import { MatDialogRef, MAT_DIALOG_DATA, MatDialogTitle, MatDialogContent, MatDialogActions } from '@angular/material/dialog';
+import { MatDialogRef, MAT_DIALOG_DATA, MatDialogTitle, MatDialogContent } from '@angular/material/dialog';
 import { MatButton } from '@angular/material/button';
 import { MatCheckbox } from '@angular/material/checkbox';
 import { CommonDialogComponent } from '../common-dialog/common-dialog.component';
@@ -12,7 +12,7 @@ import { MatFormField, MatError, MatLabel } from '@angular/material/form-field';
     selector: 'app-register-player-dialog',
     templateUrl: './register-player-dialog.component.html',
     changeDetection: ChangeDetectionStrategy.Eager,
-    imports: [MatDialogTitle, MatDialogContent, ReactiveFormsModule, MatFormField, MatLabel, MatInput, MatError, CommonDialogComponent, MatCheckbox, MatDialogActions, MatButton]
+    imports: [MatDialogTitle, MatDialogContent, ReactiveFormsModule, MatFormField, MatLabel, MatInput, MatError, CommonDialogComponent, MatCheckbox, MatButton]
 })
 export class RegisterPlayerDialogComponent {
   private readonly fb = inject(FormBuilder);

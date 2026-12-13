@@ -258,6 +258,45 @@ describe('PlayerSelectorComponent', () => {
     expect(rounds.every(r => r.mpFormat === undefined && r.format === Format.TEXAS_SCRAMBLE)).toBeTrue();
   });
 
+  it('onStartOnlineRound should send one team of 2 players for texas scramble round with 2 players', () => {
+
+    (component as unknown as Record<string, (...args: unknown[]) => unknown>).formatSgn = signal(Format.TEXAS_SCRAMBLE);
+    fixture.detectChanges();
+
+    component.onPlayers(2);
+    (component as unknown as Record<string, (...args: unknown[]) => unknown>).playersSgn =
+      signal([{ id: 1, nick: 'a' }, { id: 2, nick: 'b' }]);
+
+    for (let i = 0; i < 4; i++) {
+      component.playerDataForm.teeDropDowns[i].tee().controlValue.set('1');
+    }
+
+    component.onStartOnlineRound(new Event('submit'));
+
+    expect(scorecardHttpSpy.addOnlineRounds).toHaveBeenCalled();
+    const rounds = scorecardHttpSpy.addOnlineRounds.calls.mostRecent().args[0];
+    expect(rounds.map(r => r.team)).toEqual([1, 1]);
+    expect(rounds.every(r => r.format === Format.TEXAS_SCRAMBLE)).toBeTrue();
+  });
+
+  it('should show the 35% / 15% allowance for a texas scramble team of 2 players', () => {
+
+    httpServiceSpy.getTees.and.returnValue(of([{ id: 1, sex: false, tee: 'Blue', teeType: 0, cr: 72, sr: 113 }]));
+    (component as unknown as Record<string, (...args: unknown[]) => unknown>).formatSgn = signal(Format.TEXAS_SCRAMBLE);
+    (component as unknown as Record<string, (...args: unknown[]) => unknown>).courseSgn =
+      signal({ id: 123, par: 72, holes: [], tees: [] });
+    fixture.detectChanges();
+
+    component.onPlayers(2);
+    component.playersSgn.set([{ id: 1, nick: 'a', whs: 30 }, { id: 2, nick: 'b', whs: 10 }]);
+    component.playerDataForm.teeDropDowns[0].tee().controlValue.set('1');
+    component.playerDataForm.teeDropDowns[1].tee().controlValue.set('1');
+    fixture.detectChanges();
+
+    expect(component.texasAllowancesSgn()).toEqual([15, 35]);
+    expect(fixture.nativeElement.textContent).toContain('1 team of 2 players: 35% / 15%');
+  });
+
   it('should show the texas scramble allowance applied to each player from the lowest handicap', () => {
 
     httpServiceSpy.getTees.and.returnValue(of([{ id: 1, sex: false, tee: 'Blue', teeType: 0, cr: 72, sr: 113 }]));

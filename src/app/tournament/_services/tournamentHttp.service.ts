@@ -3,7 +3,7 @@ import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { Round } from '@/_models';
-import { Tournament, TournamentPlayer, TournamentResult, TournamentRound } from '../_models';
+import { TeamRound, Tournament, TournamentPlayer, TournamentResult, TournamentRound, TournamentTeam, TournamentTeams } from '../_models';
 
 
 @Injectable({ providedIn: 'root' })
@@ -114,6 +114,31 @@ export class TournamentHttpService {
 
   notify(tournamentId: number, sort: number): Observable<void> {
     return this.http.post<void>('rest/Tournament/Notification/' + tournamentId + "/" + sort, {});
+  }
+
+  // teams of a team tournament (Texas Scramble); draft teams are returned to the owner only
+  getTeams(tournamentId: number): Observable<TournamentTeams> {
+    return this.http.get<TournamentTeams>('rest/Tournament/Teams/' + tournamentId);
+  }
+
+  saveTeams(tournamentId: number, teams: TournamentTeam[]): Observable<void> {
+    return this.http.put<void>('rest/Tournament/Teams/' + tournamentId, teams);
+  }
+
+  finalizeTeams(tournamentId: number): Observable<void> {
+    return this.http.post<void>('rest/Tournament/Teams/' + tournamentId + '/Finalize', {});
+  }
+
+  deleteTeams(tournamentId: number): Observable<void> {
+    return this.http.delete<void>('rest/Tournament/Teams/' + tournamentId);
+  }
+
+  addTeamRoundOnBehalf(tournamentId: number, teamId: number, teamRound: TeamRound): Observable<TournamentRound> {
+    return this.http.post<TournamentRound>('rest/TournamentRoundOnBehalf/Team/' + tournamentId + '/' + teamId, teamRound);
+  }
+
+  updateTeamRoundOnBehalf(tournamentId: number, teamId: number, roundId: number, teamRound: TeamRound): Observable<TournamentRound> {
+    return this.http.put<TournamentRound>('rest/TournamentRoundOnBehalf/Team/' + tournamentId + '/' + teamId + '/' + roundId, teamRound);
   }
 }
 

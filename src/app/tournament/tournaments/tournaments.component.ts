@@ -12,8 +12,10 @@ import { TournamentResultsComponent } from '../tournament-results/tournament-res
 import { TournamentRoundsComponent } from '../tournament-rounds/tournament-rounds.component';
 import { AddTournamentComponent } from '../add-tournament/add-tournament.component';
 import { AddRoundComponent } from '../add-round/add-round.component';
+import { AddTeamRoundComponent } from '../add-team-round/add-team-round.component';
 import { CourseInfoComponent } from '../course-info/course-info.component';
 import { LoadingDirective } from '@/_helpers/directives/LoadingDirective';
+import { tournamentTypeConfig } from '../_helpers/tournament-type.registry';
 
 @Component({
     selector: 'app-tournaments',
@@ -71,6 +73,10 @@ export class TournamentsComponent implements OnInit {
     this.router.navigate(['tournaments/tournamentResults']).catch(error => console.log(error));
   }
 
+  typeLabel(tournament: Tournament): string {
+    return tournamentTypeConfig(tournament).shortLabel;
+  }
+
   onNext() {
     if (this.tournaments.length === this.PAGE_SIZE) {
       this.page++;
@@ -94,6 +100,7 @@ export const tournamentRoutes: Routes = [
   { path: 'tournamentRounds', component: TournamentRoundsComponent, canActivate: [AuthGuard] },
   { path: 'addTournament', component: AddTournamentComponent, canActivate: [AuthGuard] },
   { path: 'addRound', component: AddRoundComponent, canActivate: [AuthGuard] },
+  { path: 'addTeamRound', component: AddTeamRoundComponent, canActivate: [AuthGuard] },
   { path: 'courseInfo', component: CourseInfoComponent, canActivate: [AuthGuard] },
 
 ];

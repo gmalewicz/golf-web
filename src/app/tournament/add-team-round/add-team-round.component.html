@@ -1,0 +1,151 @@
+<div [loading]="!display() && !loadFailed()" loadingSize="lg" loadingColor="text-success" style="min-height: 4rem">
+  @if (loadFailed()) {
+    <div class="golf-red" id="teamRound-loadFailed" i18n="@@addTeamRnd-loadFailed">The data of the team round could not be loaded.</div>
+    <div style="display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 8px;">
+      <button type="button" class="btn btn-success golf-width-120" routerLink="/tournaments/tournamentResults" i18n="@@tour-cancel">
+        Cancel
+      </button>
+      <button id="teamRound-retry" type="button" class="btn btn-success golf-width-120" (click)="load()">
+        <span i18n="@@teams-retry">Retry</span>
+      </button>
+    </div>
+  } @else if (display()) {
+    <h2>
+      @if (roundId === undefined) {
+        <span i18n="@@addTeamRnd-hdr">Add team round for tournament: {{tournament.name}}</span>
+      } @else {
+        <span i18n="@@addTeamRnd-editHdr">Edit team round for tournament: {{tournament.name}}</span>
+      }
+    </h2>
+    <div>{{course()?.name}}</div>
+    <br/>
+    <div class="row">
+      <div class="col-auto">
+        <mat-form-field>
+          <mat-label i18n="@@addTeamRnd-team">team</mat-label>
+          <mat-select id="teamDropDown" [value]="teamId()" [disabled]="roundId !== undefined || submitted()" (selectionChange)="onTeamChange($event.value)">
+            @for (team of teams(); track team.id) {
+              <mat-option [value]="team.id">{{teamLabel(team)}}</mat-option>
+            }
+          </mat-select>
+        </mat-form-field>
+      </div>
+      @for (player of team()?.players ?? []; track player.playerId) {
+        <div class="col-auto">
+          <mat-form-field>
+            <mat-label>{{player.nick}} - tee</mat-label>
+            <mat-select [value]="playerTees()[player.playerId]" [disabled]="submitted()" (selectionChange)="onTeeChange(player.playerId, $event.value)">
+              @for (tee of teeOptions(player.playerId); track tee.id) {
+                <mat-option [value]="tee.id">{{tee.tee}}</mat-option>
+              }
+            </mat-select>
+          </mat-form-field>
+        </div>
+      }
+    </div>
+    <div class="table-responsive">
+      <table id="teamRound-tbl" class="table" aria-describedby="Team round strokes">
+        <thead>
+          <tr>
+            <th scope="col" class="w-10" i18n="@@addRound-hole">Hole</th>
+            @for (i of 9 | range; track i) {
+              <th scope="col" class="w-5">{{i + 1}}</th>
+            }
+            <th scope="col" class="center w-10">OUT</th>
+            @for (i of 9 | range; track i) {
+              <th scope="col" class="w-5">{{i + 10}}</th>
+            }
+            <th scope="col" class="center w-10">IN</th>
+            <th scope="col" class="center w-10" i18n="@@addRound-total">TOTAL</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <th scope="row" class="w-10">Par</th>
+            @for (i of 9 | range; track i) {
+              <th scope="col" class="w-5">{{holes()[i]?.par}}</th>
+            }
+            <th scope="col" class="center w-10"></th>
+            @for (i of 9 | range; track i) {
+              <th scope="col" class="w-5">{{holes()[i + 9]?.par}}</th>
+            }
+            <th scope="col" class="center w-10"></th>
+            <th scope="col" class="center w-10"></th>
+          </tr>
+          <tr>
+            <th scope="row" class="w-15" i18n="@@addTeamRnd-score">Team score</th>
+            @for (i of 9 | range; track i) {
+              <th scope="col" class="w-5">
+                <input #box [id]="'hl' + i" type="text" [value]="score()[i]" [disabled]="submitted()" maxlength="2" size="1" class="input"
+                  (input)="onKey(box, i)" [appAutoTab]="'hl' + (i + 1)"/>
+              </th>
+            }
+            <th scope="col" class="center w-10">
+              @if (first9Total() === -1) { x } @else if (first9Total() > 0) { {{first9Total()}} }
+            </th>
+            @for (i of 9 | range; track i) {
+              <th scope="col" class="w-5">
+                <input #box [id]="'hl' + (i + 9)" type="text" [value]="score()[i + 9]" [disabled]="submitted()" maxlength="2" size="1" class="input"
+                  (input)="onKey(box, i + 9)" [appAutoTab]="'hl' + (i + 10)"/>
+              </th>
+            }
+            <th scope="col" class="center w-10">
+              @if (last9Total() === -1) { x } @else if (last9Total() > 0) { {{last9Total()}} }
+            </th>
+            <th scope="col" class="center w-10">
+              @if (grandTotal() === -1) { x } @else if (grandTotal() > 0) { {{grandTotal()}} }
+            </th>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <div style="display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 8px;">
+      <button type="button" class="btn btn-success golf-width-120" routerLink="/tournaments/tournamentResults" i18n="@@tour-cancel">
+        Cancel
+      </button>
+      <button type="button" class="btn btn-success btn-clear golf-width-120" [disabled]="submitted()" (click)="clear()" i18n="@@addRound-clear">
+        Clear
+      </button>
+      <button id="teamRound-submit" type="button" class="btn btn-success btn-submit golf-width-120" [loading]="submitted()"
+        [disabled]="submitted()" (click)="submit()">
+        @if (roundId === undefined) {
+          <span i18n="@@addRound-add">Add</span>
+        } @else {
+          <span i18n="@@addTeamRnd-save">Save</span>
+        }
+      </button>
+    </div>
+    @if (addedRounds().length > 0) {
+      <br/>
+      <table id="addedTeamRounds-tbl" class="table table-striped" aria-describedby="added team rounds">
+        <thead>
+          <tr>
+            <th i18n="@@addRound-no">No</th>
+            <th i18n="@@teamRes-team">Team</th>
+            <th i18n="@@addRound-course">Course</th>
+            <th i18n="@@teamRes-teamHcp">Team HCP</th>
+            <th i18n="@@addRound-strks">Strokes</th>
+            <th i18n="@@addRound-netStrks">Net Strokes</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (added of addedRounds(); track added.tournamentRound.id; let j = $index) {
+            <tr>
+              <td>{{j + 1}}</td>
+              <td>{{added.team}}</td>
+              <td>{{added.tournamentRound.courseName}}</td>
+              <td>{{added.tournamentRound.playingHcp}}</td>
+              @if (added.tournamentRound.strokes) {
+                <td>{{added.tournamentRound.strokesBrutto}}</td>
+                <td>{{added.tournamentRound.strokesNetto}}</td>
+              } @else {
+                <td>x</td>
+                <td>x</td>
+              }
+            </tr>
+          }
+        </tbody>
+      </table>
+    }
+  }
+</div>

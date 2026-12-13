@@ -16,6 +16,18 @@
         <td>{{ round.roundDate | date: "H:mm"}}</td>
         <td>{{ round.course.name }}</td>
         <td>
+          @if (teamTournament) {
+            @for (team of roundTeams.get(round.id); track team.teamNumber) {
+              <span>
+                <a (click)="addTeamRound(round, team)">
+                  <fa-icon [icon]="faPlusCircle" class="golf-green"></fa-icon>
+                </a>
+                &nbsp;
+                {{teamLabel(team)}}
+                <br/>
+              </span>
+            }
+          } @else {
           @for (player of round.player; track player) {
             @if (player) {
 
@@ -29,6 +41,7 @@
               {{player.nick}} 
               <br/>
             </span>
+          }
           }
         </td>
       </tr>

@@ -2,7 +2,7 @@
   @if (display) {
   <div id="pdfData">
     <h2>{{ round?.course?.name }} &nbsp; {{ round?.roundDate }}</h2>
-    <ul class="nav nav-tabs" id="myTab" data-html2canvas-ignore="true">
+    <ul class="nav nav-tabs" id="myTab">
       <li class="nav-item">
         <button class="nav-link active" id="summary-tab" data-bs-toggle="tab" data-bs-target="#summary" type="button"
         role="tab" aria-controls="summary" aria-selected="true" (click)="onTabClick(1)" i18n="@@round-summary">Summary</button>
@@ -126,19 +126,17 @@
         }
       </div>
     </div>
-    <div data-html2canvas-ignore="true">
+    <div>
       <br />
       <button type="button" class="btn btn-success" (click)="onCancel()" i18n="@@round-cancel">
       Cancel
     </button>
     &nbsp;
     @if (!viewOnly) {
-      @if (round?.format !== Format.TEXAS_SCRAMBLE) {
-        <button [disabled]="loading" class="btn btn-success" (click)="onEdit()" i18n="@@round-edit">
-          Edit
-        </button>
-        &nbsp;
-      }
+      <button [disabled]="loading" class="btn btn-success" (click)="onEdit()" i18n="@@round-edit">
+        Edit
+      </button>
+      &nbsp;
       <button [disabled]="loading" [loading]="loading" class="btn btn-success" (click)="onDelete()">
         <span i18n="@@round-delete">Delete</span>
       </button>

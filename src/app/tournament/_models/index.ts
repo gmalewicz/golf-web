@@ -5,3 +5,5 @@ export * from './tournamentPlayer';
 export * from './teeTimeParameters';
 export * from './teeTime';
 export * from './teeTimeModification';
+export * from './tournamentType';
+export * from './tournamentTeam';

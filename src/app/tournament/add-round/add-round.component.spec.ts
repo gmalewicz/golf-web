@@ -54,6 +54,25 @@ describe('AddRoundComponent', () => {
     expect(component.tee).toBe(4);
   });
 
+  it('should reset the player and the tee on clear so both have to be selected again', () => {
+    component = fixture.componentInstance;
+    fixture.detectChanges();
+    component.player = {id: 1, sex: true};
+    component.f.nickDropDown.setValue('nick');
+    component.f.teeDropDown.setValue(4);
+    component.teeChange();
+    expect(component.f.teeDropDown.disabled).toBeTrue();
+
+    component.clear();
+
+    expect(component.tee).toBeNull();
+    expect(component.player).toBeUndefined();
+    expect(component.f.teeDropDown.value).toBe('');
+    expect(component.f.teeDropDown.enabled).toBeTrue();
+    expect(component.f.nickDropDown.enabled).toBeTrue();
+    expect(component.defRoundForm.invalid).toBeTrue();
+  });
+
   it('should get tee options with defined player', () => {
     component = fixture.componentInstance;
     fixture.detectChanges();

@@ -1,0 +1,32 @@
+<table id="teams-preview-tbl" class="table table-striped" aria-describedby="teams">
+  <thead>
+    <tr>
+      <th id="team" i18n="@@teams-team">Team</th>
+      <th id="player" i18n="@@teams-player">Player</th>
+      <th id="whs">HCP</th>
+      <th id="allowance" i18n="@@teams-allowance">Allowance</th>
+      <th id="index" i18n="@@teams-index">Team HCP</th>
+    </tr>
+  </thead>
+  <tbody>
+    @for (team of teams(); track team.teamNumber; let t = $index) {
+      @for (player of team.players; track player.playerId; let p = $index) {
+        <tr>
+          @if (p === 0) {
+            <td class="golf-thick" [attr.rowspan]="team.players.length">{{team.teamNumber}}</td>
+          }
+          <td>{{player.nick}}</td>
+          <td>{{whs(player.playerId)}}</td>
+          <td>
+            @if (indexes()[t]) {
+              {{indexes()[t]!.allowances[p]}}%
+            }
+          </td>
+          @if (p === 0) {
+            <td [attr.rowspan]="team.players.length">{{indexes()[t]?.index}}</td>
+          }
+        </tr>
+      }
+    }
+  </tbody>
+</table>

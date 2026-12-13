@@ -16,7 +16,7 @@
             <th id="no">No.</th>
             <th id="nick">Nick</th>
             @if (navigationService.league().status === false) {
-              <th id="delete" data-html2canvas-ignore="true">Delete</th>
+              <th id="delete">Delete</th>
             }
           </tr>
         </thead>
@@ -27,7 +27,7 @@
               <td>{{ row.nick }}</td>
               @if (!deletePlayerInProgress() && navigationService.league().status === false) {
                 <td
-                  (click)="deletePlayer(row, idx)" data-html2canvas-ignore="true" onKeyDown="deletePlayer(row, idx)">
+                  (click)="deletePlayer(row, idx)" onKeyDown="deletePlayer(row, idx)">
                   <fa-icon [icon]="faMinusCircle" class="golf-green"></fa-icon>
                 </td>
               }

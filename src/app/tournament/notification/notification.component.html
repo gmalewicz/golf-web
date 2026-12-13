@@ -12,17 +12,11 @@
   <form [formGroup]="notificationForm">
     <div class="row">
       <div class="col">
-        <input type="radio" name="sort" id="sort1" value="1" formControlName="sort"  class="form-check-input form-check-input-green">
-        <label class="custom-control-label green" for="sort1">STB Net.</label>
-        &nbsp;
-        <input type="radio" name="sort" id="sort2" value="2" formControlName="sort"  class="form-check-input form-check-input-green">
-        <label class="custom-control-label green" for="sort2">STB</label>
-        &nbsp;
-        <input type="radio" name="sort" id="sort3" value="3" formControlName="sort"  class="form-check-input form-check-input-green" checked>
-        <label class="custom-control-label green" for="sort3">STR Net.</label>
-        &nbsp;
-        <input type="radio" name="sort" id="sort4" value="4" formControlName="sort"  class="form-check-input form-check-input-green">
-        <label class="custom-control-label green" for="sort4">STR</label>
+        @for (sort of navigationService.typeConfig().notificationSorts; track sort.value) {
+          <input type="radio" name="sort" [id]="'sort' + sort.value" [value]="'' + sort.value" formControlName="sort" class="form-check-input form-check-input-green">
+          <label class="custom-control-label green" [for]="'sort' + sort.value">{{sort.label}}</label>
+          &nbsp;
+        }
       </div>
     </div>
     <br/>

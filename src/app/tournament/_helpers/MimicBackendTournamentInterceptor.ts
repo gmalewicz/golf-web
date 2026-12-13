@@ -38,6 +38,23 @@ export class MimicBackendTournamentInterceptor implements HttpInterceptor{
         , status: 200}));
         observer.complete();
       });
+    } else if (req.url.startsWith('rest/Tournament/Teams/') && req.method === 'GET') {
+      return new Observable(observer => {
+        observer.next(new HttpResponse<unknown>({body:
+          {finalized: false, teamSizeMode: 1, teams: [
+            {id: 1, teamNumber: 1, players: [{playerId: 1, nick: 'Greg'}, {playerId: 2, nick: 'Gosia'}]}
+          ]}
+        , status: 200}));
+        observer.complete();
+      });
+    } else if (req.url.startsWith('rest/TournamentRoundOnBehalf/Team/') && (req.method === 'POST' || req.method === 'PUT')) {
+      return new Observable(observer => {
+        observer.next(new HttpResponse<unknown>({body:
+          {id: 1, courseName: 'Test course', scrDiff: 0, stbGross: 0, stbNet: 0, strokesBrutto: 90, strokesNetto: 83,
+           strokes: true, roundId: 1, playingHcp: 7, hcp: 6.5, courseHcp: 7, tee: 'yellow'}
+        , status: 200}));
+        observer.complete();
+      });
     } else if (req.url.startsWith('rest')) {
         return new Observable (observer => {
           observer.next(new HttpResponse<Array<unknown>>({body:
