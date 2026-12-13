@@ -1356,6 +1356,30 @@
           <context context-type="linenumber">37</context>
         </context-group>
       </trans-unit>
+      <trans-unit id="nav-themeLight" datatype="html">
+        <source>Theme: light (click to change)</source>
+        <target>Motyw: jasny (kliknij, aby zmienić)</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/navigation/navigation.component.ts</context>
+          <context context-type="linenumber">22</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="nav-themeDark" datatype="html">
+        <source>Theme: dark (click to change)</source>
+        <target>Motyw: ciemny (kliknij, aby zmienić)</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/navigation/navigation.component.ts</context>
+          <context context-type="linenumber">23</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="nav-themeSystem" datatype="html">
+        <source>Theme: follow system (click to change)</source>
+        <target>Motyw: zgodny z systemem (kliknij, aby zmienić)</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/navigation/navigation.component.ts</context>
+          <context context-type="linenumber">24</context>
+        </context-group>
+      </trans-unit>
       <trans-unit id="registration-header" datatype="html">
         <source>Registration of the new player</source>
         <target>Rejestracja nowego gracza</target>
