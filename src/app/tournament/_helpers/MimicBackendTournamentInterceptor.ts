@@ -51,7 +51,12 @@ export class MimicBackendTournamentInterceptor implements HttpInterceptor{
       return new Observable(observer => {
         observer.next(new HttpResponse<unknown>({body:
           {id: 1, courseName: 'Test course', scrDiff: 0, stbGross: 0, stbNet: 0, strokesBrutto: 90, strokesNetto: 83,
-           strokes: true, roundId: 1, playingHcp: 7, hcp: 6.5, courseHcp: 7, tee: 'yellow'}
+           strokes: true, roundId: 1, playingHcp: 7, hcp: 6.5, courseHcp: 7, tee: 'yellow',
+           // per player details of a Four Ball Stroke Play round, empty for the other types
+           players: [
+             {playerId: 1, position: 1, tee: 'yellow', whs: 10, courseHcp: 11, playingHcp: 9},
+             {playerId: 2, position: 2, tee: 'red', whs: 20, courseHcp: 22, playingHcp: 19}
+           ]}
         , status: 200}));
         observer.complete();
       });

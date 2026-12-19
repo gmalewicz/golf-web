@@ -51,7 +51,7 @@
           <button class="btn btn-outline-success" [ngClass]="{active: noOfPlayersSgn() === 1, disabled: isTeamFormat()}"
           i18n="@@onlnRndDef-p1Btn" (click)="onPlayers(1)">1 player</button>
           
-          <button class="btn btn-outline-success" [ngClass]="{active: noOfPlayersSgn() === 2, disabled: isTeamFormat() && formatSgn() !== Format.TEXAS_SCRAMBLE }"
+          <button class="btn btn-outline-success" [ngClass]="{active: noOfPlayersSgn() === 2}"
           i18n="@@onlnRndDef-p2Btn" (click)="onPlayers(2)">2 players</button>
           
           <button class="btn btn-outline-success" [ngClass]="{active: noOfPlayersSgn() === 3}"

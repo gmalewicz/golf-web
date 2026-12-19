@@ -320,6 +320,30 @@ describe('TournamentResultsComponent', () => {
     });
   });
 
+  describe('Four Ball Stroke Play tournament', () => {
+
+    it('should show the team tabs, the team size and the handicap allowance', () => {
+      fixture = TestBed.createComponent(TournamentResultsComponent);
+      component = fixture.componentInstance;
+      component.navigationService.tournament.set({id: 1, name: 'test', startDate: '10/10/2020', endDate: '10/10/2020', bestRounds: 0,
+        player: {id: 1}, status: TournamentStatus.STATUS_OPEN, type: TournamentType.FOUR_BALL_STROKE_PLAY,
+        teamSizeMode: TeamSizeMode.TWO, teamsFinalized: false, playHcpMultiplayer: 0.85, maxPlayHcp: 54});
+      fixture.detectChanges();
+
+      const element: HTMLElement = fixture.nativeElement;
+      expect(element.querySelector('#teamResults-tab')).toBeTruthy();
+      expect(element.querySelector('#teams-tab')).toBeTruthy();
+      expect(element.querySelector('#stbNet-tab')).toBeNull();
+      expect(element.querySelector('#teetime-tab')).toBeNull();
+      expect(element.textContent).toContain('Four Ball Stroke Play');
+      expect(element.textContent).toContain('2 players');
+      expect(element.textContent).toContain('85%');
+      expect(component.teamsNotFinalized()).toBeTrue();
+
+      navigationService.tournament.set({id: 1, name: 'test', startDate: '10/10/2020', endDate: '10/10/2020', bestRounds: 0, player: {id: 1}});
+    });
+  });
+
   it('should keep the stroke play tabs and buttons for stroke play tournaments', () => {
     fixture = TestBed.createComponent(TournamentResultsComponent);
     component = fixture.componentInstance;

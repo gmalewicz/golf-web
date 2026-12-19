@@ -4,14 +4,14 @@ import { faSearchPlus, faSearchMinus, IconDefinition, faMinusCircle } from '@for
 import { Router, RouterModule } from '@angular/router';
 import { TournamentHttpService, TournamentNavigationService } from '../_services';
 import { map, mergeMap, tap } from 'rxjs/operators';
-import { TeamSizeMode, TournamentPlayer, TournamentResult, TournamentRound } from '../_models';
+import { TournamentPlayer, TournamentResult, TournamentRound } from '../_models';
 import { MatDialog } from '@angular/material/dialog';
 import { ConfirmationDialogComponent } from '@/confirmation-dialog/confirmation-dialog.component';
 import { CommonModule } from '@angular/common';
 import { FontAwesomeModule } from '@fortawesome/angular-fontawesome';
 import { PlayerResultsComponent } from '../player-results/player-results.component';
 import { TeamResultsComponent } from '../team-results/team-results.component';
-import { TournamentTab } from '../_helpers/tournament-type.registry';
+import { TournamentTab, teamSizeLabel } from '../_helpers/tournament-type.registry';
 import { firstValueFrom } from 'rxjs';
 import { LoadingDirective } from '@/_helpers/directives/LoadingDirective';
 import { MatButton } from '@angular/material/button';
@@ -68,15 +68,11 @@ export class TournamentResultsComponent implements OnInit {
     return this.navigationService.typeConfig().teams && !this.navigationService.tournament().teamsFinalized;
   }
 
-  teamSizeLabel(): string {
-    switch (this.navigationService.tournament().teamSizeMode) {
-      case TeamSizeMode.TWO:
-        return $localize`:@@tourType-teamSize2:2 players`;
-      case TeamSizeMode.THREE:
-        return $localize`:@@tourType-teamSize3:3 players`;
-      default:
-        return $localize`:@@tourType-teamSizeMixed:Mixed (2 or 3 players)`;
-    }
+  readonly teamSizeLabel = teamSizeLabel;
+
+  // handicap allowance of the types with the allowance selection, e.g. 85%
+  allowanceLabel(): string {
+    return Math.round((this.navigationService.tournament().playHcpMultiplayer ?? 1) * 100) + '%';
   }
 
   ngOnInit(): void {

@@ -3,8 +3,13 @@
     <tr>
       <th id="teamRndNo" i18n="@@tourRes-no">No</th>
       <th id="teamRndCourse" i18n="@@tourRes-course">Course</th>
-      <th id="teamRndIndex" i18n="@@teamRes-teamIndex">HCP</th>
-      <th id="teamRndHcp" i18n="@@teamRes-playingHcp">Playing HCP</th>
+      @if (playersVariant()) {
+        <th id="teamRndTee" i18n="@@teamRes-tee">Tee</th>
+        <th id="teamRndHcp" i18n="@@teamRes-playingHcp">Playing HCP</th>
+      } @else {
+        <th id="teamRndIndex" i18n="@@teamRes-teamIndex">HCP</th>
+        <th id="teamRndHcp" i18n="@@teamRes-playingHcp">Playing HCP</th>
+      }
       <th id="teamRndStr" i18n="@@tourRes-strGross">Strokes</th>
       <th id="teamRndStrNet" i18n="@@tourRes-strNet">Strokes Net</th>
       @if (ownerOfOpenTournament()) {
@@ -31,8 +36,13 @@
           }
           {{tournamentRound.courseName}}
         </td>
-        <td>{{tournamentRound.hcp}}</td>
-        <td>{{tournamentRound.playingHcp}}</td>
+        @if (playersVariant()) {
+          <td>{{teeLabel(tournamentRound)}}</td>
+          <td [attr.title]="playersTitle(tournamentRound)">{{playingHcpLabel(tournamentRound)}}</td>
+        } @else {
+          <td>{{tournamentRound.hcp}}</td>
+          <td>{{tournamentRound.playingHcp}}</td>
+        }
         @if (tournamentRound.strokes) {
           <td>{{tournamentRound.strokesBrutto}}</td>
           <td>{{tournamentRound.strokesNetto}}</td>

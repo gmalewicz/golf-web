@@ -16,7 +16,7 @@ export interface Tournament {
   canUpdateHcp?: boolean
   // TournamentType, a missing type means stroke play
   type?: number;
-  // TeamSizeMode, Texas Scramble only
+  // TeamSizeMode, team tournaments only
   teamSizeMode?: number;
   teamsFinalized?: boolean;
 }

@@ -15,7 +15,8 @@ export class TeamPreviewComponent {
 
   readonly teams = computed(() => this.navigationService.teams() ?? []);
   readonly indexes = computed<(TeamIndex | undefined)[]>(() =>
-    this.teams().map(team => teamIndex(team, this.navigationService.tournamentPlayers() ?? [])));
+    this.navigationService.typeConfig().teamIndex ?
+      this.teams().map(team => teamIndex(team, this.navigationService.tournamentPlayers() ?? [])) : []);
 
   whs(playerId: number): number | undefined {
     return this.navigationService.tournamentPlayers()?.find(p => p.playerId === playerId)?.whs;

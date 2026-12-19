@@ -11,6 +11,7 @@ import { Router, RouterModule } from "@angular/router";
 import { TournamentHttpService } from "../_services";
 import { Tournament } from "../_models/tournament";
 import { TeamSizeMode, TournamentType } from "../_models/tournamentType";
+import { TOURNAMENT_TYPES, TournamentTypeConfig } from "../_helpers/tournament-type.registry";
 import { tap } from "rxjs/operators";
 
 import { MatError, MatFormField, MatLabel } from "@angular/material/form-field";
@@ -45,6 +46,7 @@ export class AddTournamentComponent implements OnInit {
 
   readonly TournamentType = TournamentType;
   readonly TeamSizeMode = TeamSizeMode;
+  readonly tournamentTypes = Object.values(TOURNAMENT_TYPES);
 
   addTournamentForm: FormGroup;
   submitted: boolean;
@@ -86,14 +88,25 @@ export class AddTournamentComponent implements OnInit {
       teamSizeMode: [String(TeamSizeMode.TWO)],
     });
 
-    // the playing handicap parameters do not apply to Texas Scramble, so they are not validated
+    // the playing handicap parameters do not apply to the team formats, so they are not validated; the allowance
+    // is selected only by the types that define allowances; the allowance entered for a type is kept while another
+    // type is selected
+    let previousType = +this.f.type.value;
+    const allowanceDrafts = new Map<number, string>();
     this.f.type.valueChanges.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(() => {
-      if (this.isTexasScramble()) {
-        this.f.playHcpMultiplayer.disable();
-        this.f.maxPlayHcp.disable();
-      } else {
+      allowanceDrafts.set(previousType, this.f.playHcpMultiplayer.value);
+      previousType = +this.f.type.value;
+      const config = this.typeConfig();
+      this.f.playHcpMultiplayer.setValue(allowanceDrafts.get(previousType) ?? String(config.defaultAllowance ?? 1));
+      if (config.playingHcpFields || config.allowances) {
         this.f.playHcpMultiplayer.enable();
+      } else {
+        this.f.playHcpMultiplayer.disable();
+      }
+      if (config.playingHcpFields) {
         this.f.maxPlayHcp.enable();
+      } else {
+        this.f.maxPlayHcp.disable();
       }
     });
 
@@ -111,8 +124,13 @@ export class AddTournamentComponent implements OnInit {
     return this.addTournamentForm.controls;
   }
 
-  isTexasScramble(): boolean {
-    return +this.f.type.value === TournamentType.TEXAS_SCRAMBLE;
+  typeConfig(): TournamentTypeConfig {
+    return TOURNAMENT_TYPES[+this.f.type.value] ?? TOURNAMENT_TYPES[TournamentType.STROKE_PLAY];
+  }
+
+  // handicap allowance label e.g. 85%
+  allowanceLabel(allowance: number): string {
+    return Math.round(allowance * 100) + "%";
   }
 
   onSubmit() {
@@ -123,7 +141,17 @@ export class AddTournamentComponent implements OnInit {
       return;
     }
 
-    const texasScramble = this.isTexasScramble();
+    const config = this.typeConfig();
+    let playHcpMultiplayer: number = 1;
+    if (config.playingHcpFields) {
+      playHcpMultiplayer = this.f.playHcpMultiplayer.value;
+    } else if (config.allowances) {
+      playHcpMultiplayer = +this.f.playHcpMultiplayer.value;
+    }
+    let teamSizeMode: number | undefined = config.fixedTeamSizeMode;
+    if (config.teamSizeSelectable) {
+      teamSizeMode = +this.f.teamSizeMode.value;
+    }
 
     const tournament: Tournament = {
       player: {
@@ -135,12 +163,12 @@ export class AddTournamentComponent implements OnInit {
       startDate: this.f.startDate.value,
       endDate: this.f.endDate.value,
       bestRounds: this.f.bestRounds.value,
-      // the team handicap allowances are fixed by the Texas Scramble format
-      playHcpMultiplayer: texasScramble ? 1 : this.f.playHcpMultiplayer.value,
-      maxPlayHcp: texasScramble ? 54 : this.f.maxPlayHcp.value,
+      // the team formats do not use the max. playing HCP and the team handicap allowances are fixed by the format
+      playHcpMultiplayer,
+      maxPlayHcp: config.playingHcpFields ? this.f.maxPlayHcp.value : 54,
       canUpdateHcp: this.f.canUpdateHcp.value,
       type: +this.f.type.value,
-      teamSizeMode: texasScramble ? +this.f.teamSizeMode.value : undefined,
+      teamSizeMode,
     };
 
     if (tournament.startDate > tournament.endDate) {

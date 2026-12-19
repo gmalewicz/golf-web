@@ -1,6 +1,6 @@
 import { Pipe, PipeTransform } from '@angular/core';
 
-const TEE_COLOURS = new Set(['red', 'yellow', 'blue', 'white', 'black']);
+const TEE_COLOURS = new Set(['red', 'yellow', 'blue', 'white', 'black', 'green', 'silver']);
 
 @Pipe({ name: 'teeColour' })
 export class TeeColourPipe implements PipeTransform {

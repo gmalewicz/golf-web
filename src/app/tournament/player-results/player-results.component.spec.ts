@@ -89,6 +89,8 @@ describe('PlayerResultsComponent', () => {
     expect(new TeeColourPipe().transform('Red')).toBe('red');
     expect(new TeeColourPipe().transform('Blue')).toBe('blue');
     expect(new TeeColourPipe().transform('White')).toBe('white');
+    expect(new TeeColourPipe().transform('Green')).toBe('green');
+    expect(new TeeColourPipe().transform('Silver')).toBe('silver');
   });
 
   it('should getTeeColour return colour for black tee', () => {

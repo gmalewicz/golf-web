@@ -47,13 +47,14 @@
     <mat-form-field class="w-100">
       <mat-label i18n="@@tourType-type">Tournament type</mat-label>
       <mat-select id="type" aria-label="Tournament type" [formControlName]="'type'">
-        <mat-option [value]="'' + TournamentType.STROKE_PLAY" i18n="@@tourType-strokePlay">Stroke play</mat-option>
-        <mat-option [value]="'' + TournamentType.TEXAS_SCRAMBLE" i18n="@@tourType-texasScramble">Texas Scramble</mat-option>
+        @for (tournamentType of tournamentTypes; track tournamentType.type) {
+          <mat-option [value]="'' + tournamentType.type">{{tournamentType.label}}</mat-option>
+        }
       </mat-select>
     </mat-form-field>
   </div>
 
-  @if (isTexasScramble()) {
+  @if (typeConfig().teamSizeSelectable) {
     <div class="col-12">
       <mat-form-field class="w-100">
         <mat-label i18n="@@tourType-teamSize">Team size</mat-label>
@@ -64,8 +65,23 @@
         </mat-select>
       </mat-form-field>
     </div>
-    <div class="col-12 form-text mt-0" i18n="@@tourType-texasInfo">Team handicap: 35% / 15% for 2 players, 30% / 20% / 10% for 3 players (from the lowest to the highest handicap).</div>
-  } @else {
+  }
+  @if (typeConfig().allowances) {
+    <div class="col-12">
+      <mat-form-field class="w-100">
+        <mat-label i18n="@@tourType-allowance">Handicap allowance</mat-label>
+        <mat-select id="playHcpMultiplayer" aria-label="Handicap allowance" [formControlName]="'playHcpMultiplayer'">
+          @for (allowance of typeConfig().allowances; track allowance) {
+            <mat-option [value]="'' + allowance">{{allowanceLabel(allowance)}}</mat-option>
+          }
+        </mat-select>
+      </mat-form-field>
+    </div>
+  }
+  @if (typeConfig().tournamentInfo) {
+    <div class="col-12 form-text mt-0" id="tournamentInfo">{{typeConfig().tournamentInfo!()}}</div>
+  }
+  @if (typeConfig().playingHcpFields) {
   <div class="col-12">
     <mat-form-field class="w-100">
       <mat-label i18n="@@addTour-plyMplr">Playing HCP Multiplayer</mat-label>
