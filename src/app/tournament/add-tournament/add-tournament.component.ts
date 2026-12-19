@@ -89,10 +89,15 @@ export class AddTournamentComponent implements OnInit {
     });
 
     // the playing handicap parameters do not apply to the team formats, so they are not validated; the allowance
-    // is selected only by the types that define allowances
+    // is selected only by the types that define allowances; the allowance entered for a type is kept while another
+    // type is selected
+    let previousType = +this.f.type.value;
+    const allowanceDrafts = new Map<number, string>();
     this.f.type.valueChanges.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(() => {
+      allowanceDrafts.set(previousType, this.f.playHcpMultiplayer.value);
+      previousType = +this.f.type.value;
       const config = this.typeConfig();
-      this.f.playHcpMultiplayer.setValue(String(config.defaultAllowance ?? 1));
+      this.f.playHcpMultiplayer.setValue(allowanceDrafts.get(previousType) ?? String(config.defaultAllowance ?? 1));
       if (config.playingHcpFields || config.allowances) {
         this.f.playHcpMultiplayer.enable();
       } else {

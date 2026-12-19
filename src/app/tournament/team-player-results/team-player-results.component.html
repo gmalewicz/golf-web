@@ -4,6 +4,7 @@
       <th id="teamRndNo" i18n="@@tourRes-no">No</th>
       <th id="teamRndCourse" i18n="@@tourRes-course">Course</th>
       @if (playersVariant()) {
+        <th id="teamRndTee" i18n="@@teamRes-tee">Tee</th>
         <th id="teamRndHcp" i18n="@@teamRes-playingHcp">Playing HCP</th>
       } @else {
         <th id="teamRndIndex" i18n="@@teamRes-teamIndex">HCP</th>
@@ -36,6 +37,7 @@
           {{tournamentRound.courseName}}
         </td>
         @if (playersVariant()) {
+          <td>{{teeLabel(tournamentRound)}}</td>
           <td [attr.title]="playersTitle(tournamentRound)">{{playingHcpLabel(tournamentRound)}}</td>
         } @else {
           <td>{{tournamentRound.hcp}}</td>

@@ -103,9 +103,28 @@ describe('AddFbTeamRoundComponent', () => {
 
     const netCells = [...fixture.nativeElement.querySelectorAll('#fbTeamNet th.center')].map((cell: HTMLElement) => cell.textContent?.trim());
     expect(netCells).toEqual(['36', '44', '80']);
-    expect(fixture.nativeElement.querySelector('#fbPlayer0').textContent).not.toContain('playing HCP');
+    expect(fixture.nativeElement.querySelector('#fbPlayingHcp0').textContent.trim()).toBe('(10)');
+    expect(fixture.nativeElement.querySelector('#fbPlayingHcp1').textContent.trim()).toBe('(16)');
     expect(fixture.nativeElement.querySelector('.golf-red')).toBeNull();
     expect(fixture.nativeElement.querySelector('#fbPlayer0 .highlightHcp')).toBeNull();
+  });
+
+  it('should keep the team net blank until both playing handicaps are known', () => {
+    setup({ tournament, course });
+    component.onTeamChange(7);
+    component.onTeeChange(1, 10);
+    fill(0, '5');
+    fill(1, '6');
+    fixture.detectChanges();
+
+    expect(component.holeNet(0)).toBe('');
+    expect(component.hasTeamResult()).toBeFalse();
+
+    component.onTeeChange(2, 11);
+    fixture.detectChanges();
+
+    expect(component.holeNet(0)).not.toBe('');
+    expect(component.hasTeamResult()).toBeTrue();
   });
 
   it('should show x for a hole on which both players picked up the ball and not count it', () => {

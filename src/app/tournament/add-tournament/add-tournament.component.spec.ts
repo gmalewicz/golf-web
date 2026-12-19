@@ -146,6 +146,16 @@ describe('AddTournamentComponent', () => {
     expect(fixture.nativeElement.querySelector('#maxPlayHcp')).toBeTruthy();
   });
 
+  it('should keep the stroke play playing handicap multiplier when the type is changed and back', () => {
+    standardSetup();
+    component.f.playHcpMultiplayer.setValue('0.9');
+    component.f.type.setValue(String(TournamentType.FOUR_BALL_STROKE_PLAY));
+    expect(component.f.playHcpMultiplayer.value).toBe('0.85');
+    component.f.type.setValue(String(TournamentType.STROKE_PLAY));
+
+    expect(component.f.playHcpMultiplayer.value).toBe('0.9');
+  });
+
   it('should list the registry types in the type select', () => {
     standardSetup();
     expect(component.tournamentTypes.map(t => t.shortLabel)).toEqual(['SP', 'TS', 'FB']);

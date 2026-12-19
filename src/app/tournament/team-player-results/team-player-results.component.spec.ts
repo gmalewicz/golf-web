@@ -59,14 +59,14 @@ describe('TeamPlayerResultsComponent', () => {
     setup(TournamentType.FOUR_BALL_STROKE_PLAY, [round(1)]);
 
     const headers = [...fixture.nativeElement.querySelectorAll('thead th')].map((th: HTMLElement) => th.id);
-    expect(headers).toEqual(['teamRndNo', 'teamRndCourse', 'teamRndHcp', 'teamRndStr', 'teamRndStrNet', 'teamRndActions']);
-    expect(cells()[0].slice(0, 5)).toEqual(['1', 'Test course', '9 / 19', '80', '70']);
+    expect(headers).toEqual(['teamRndNo', 'teamRndCourse', 'teamRndTee', 'teamRndHcp', 'teamRndStr', 'teamRndStrNet', 'teamRndActions']);
+    expect(cells()[0].slice(0, 6)).toEqual(['1', 'Test course', 'yellow / red', '9 / 19', '80', '70']);
     expect(fixture.nativeElement.querySelector('tbody td[title="Greg / Gosia"]')).toBeTruthy();
   });
 
   it('should show x for a round that is not counted in Strokes Net', () => {
     setup(TournamentType.FOUR_BALL_STROKE_PLAY, [round(1, { strokes: false })]);
-    expect(cells()[0].slice(3, 5)).toEqual(['x', 'x']);
+    expect(cells()[0].slice(4, 6)).toEqual(['x', 'x']);
   });
 
   it('should keep the team HCP columns for Texas Scramble', () => {

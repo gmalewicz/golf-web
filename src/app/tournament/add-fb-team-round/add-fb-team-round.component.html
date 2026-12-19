@@ -74,7 +74,10 @@
           </tr>
           @for (member of team()?.players ?? []; track member.playerId; let p = $index) {
             <tr [id]="'fbPlayer' + p">
-              <th scope="row" class="w-15">{{member.nick}}</th>
+              <th scope="row" class="w-15">
+                {{member.nick}}
+                @if (playingHcps()[p] !== undefined) { <span [id]="'fbPlayingHcp' + p">({{playingHcps()[p]}})</span> }
+              </th>
               @for (i of 9 | range; track i) {
                 <th scope="col" class="w-5">
                   <input #box [id]="'hl' + p + '_' + i" type="text" [value]="scores()[p][i]" [disabled]="submitted()" maxlength="2" size="1" class="input"

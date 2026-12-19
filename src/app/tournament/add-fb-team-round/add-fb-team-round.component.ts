@@ -51,10 +51,16 @@ export class AddFbTeamRoundComponent extends AddTeamRoundBase {
     });
   });
 
+  // true when the holes and the playing handicaps of both team players are known
+  private readonly hcpsAvailable = computed(() => {
+    const hcps = this.playingHcps();
+    return this.holes().length === HOLES && hcps.length === PLAYERS && !hcps.includes(undefined);
+  });
+
   // handicap strokes of each team player on each hole, none until the tees are selected
   readonly holeHcp = computed<number[][]>(() => {
     const hcps = this.playingHcps();
-    if (this.holes().length !== HOLES || hcps.length !== PLAYERS || hcps.includes(undefined)) {
+    if (!this.hcpsAvailable()) {
       return Array.from({ length: PLAYERS }, () => new Array(HOLES).fill(0));
     }
     return calculateFbspHoleHcp(hcps as number[], this.holes());
@@ -73,8 +79,12 @@ export class AddFbTeamRoundComponent extends AddTeamRoundBase {
       .map(player => player.playingHcp).join(' / ');
   }
 
-  // net result of the team on the hole: blank until both players entered the score, x when both picked up the ball
+  // net result of the team on the hole: blank until both playing handicaps are known and both players entered the score,
+  // x when both picked up the ball
   holeNet(hole: number): string {
+    if (!this.hcpsAvailable()) {
+      return '';
+    }
     const net = this.teamResult().holes[hole];
     if (net !== undefined) {
       return String(net);
@@ -83,7 +93,7 @@ export class AddFbTeamRoundComponent extends AddTeamRoundBase {
   }
 
   // true when at least one hole has the team result
-  readonly hasTeamResult = computed(() => this.teamResult().holes.some(net => net !== undefined));
+  readonly hasTeamResult = computed(() => this.hcpsAvailable() && this.teamResult().holes.some(net => net !== undefined));
 
   onKey(box: HTMLInputElement, player: number, hole: number) {
     const valid = box.value.search('^(1[0-5]|[1-9]|x)$') !== -1;

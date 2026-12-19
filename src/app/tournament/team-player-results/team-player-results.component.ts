@@ -51,6 +51,11 @@ export class TeamPlayerResultsComponent {
     return this.sortedPlayers(tournamentRound).map(player => player.playingHcp).join(' / ');
   }
 
+  // tees of the team players in the team order, e.g. yellow / red
+  teeLabel(tournamentRound: TournamentRound): string {
+    return this.sortedPlayers(tournamentRound).map(player => player.tee).join(' / ');
+  }
+
   // nicks of the team players resolved from the team of the result, the tournament players are the fallback
   playersTitle(tournamentRound: TournamentRound): string {
     return this.sortedPlayers(tournamentRound).map(player =>
