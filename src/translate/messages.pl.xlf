@@ -4760,6 +4760,42 @@
           <context context-type="linenumber">74,79</context>
         </context-group>
       </trans-unit>
+      <trans-unit id="tourType-fourBallStrokePlay" datatype="html">
+        <source>Four Ball Stroke Play</source>
+        <target>Four Ball Stroke Play</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/tournament/_helpers/tournament-type.registry.ts</context>
+          <context context-type="linenumber">75</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="tourType-fourBallInfo" datatype="html">
+        <source>Teams of 2 players. The handicap allowance is applied to the course handicap of each player; the team score of a hole is the better net score of the two players.</source>
+        <target>Drużyny 2-osobowe. Procent HCP jest stosowany do HCP pola każdego gracza; wynik drużyny na dołku to lepszy wynik netto dwóch graczy.</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/tournament/_helpers/tournament-type.registry.ts</context>
+          <context context-type="linenumber">77</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="tourType-allowance" datatype="html">
+        <source>Handicap allowance</source>
+        <target>Procent HCP</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/tournament/add-tournament/add-tournament.component.html</context>
+          <context context-type="linenumber">62</context>
+        </context-group>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/tournament/tournament-results/tournament-results.component.html</context>
+          <context context-type="linenumber">19</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="addFbTeamRnd-teamNet" datatype="html">
+        <source>Team net</source>
+        <target>Wynik netto drużyny</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/tournament/add-fb-team-round/add-fb-team-round.component.html</context>
+          <context context-type="linenumber">101</context>
+        </context-group>
+      </trans-unit>
       <trans-unit id="addTeamRnd-hdr" datatype="html">
         <source>Add team round for tournament: <x id="INTERPOLATION" equiv-text="{{tournament.name}}"/></source>
         <target>Dodaj rundę drużyny do turnieju: <x id="INTERPOLATION" equiv-text="{{tournament.name}}"/></target>

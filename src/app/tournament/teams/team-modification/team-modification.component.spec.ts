@@ -87,4 +87,16 @@ describe('TeamModificationComponent', () => {
     component.selectTeam(2);
     expect(navigationService.teamsChanged()).toBeFalse();
   });
+
+  it('should show the players with their HCP and no team index for Four Ball Stroke Play', () => {
+    navigationService.tournament.update(tournament => ({ ...tournament, type: TournamentType.FOUR_BALL_STROKE_PLAY }));
+    fixture.detectChanges();
+
+    expect(component.indexes()).toEqual([]);
+    const headers = [...fixture.nativeElement.querySelectorAll('#teams-tbl th')].map((th: HTMLElement) => th.id);
+    expect(headers).toEqual(['team', 'player', 'whs']);
+    expect(fixture.nativeElement.querySelector('#teams-tbl').textContent).not.toContain('%');
+    // the teams of 2 players are validated as for Texas Scramble
+    expect(component.validation().invalidTeams).toEqual([2]);
+  });
 });

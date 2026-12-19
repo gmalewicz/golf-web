@@ -12,7 +12,13 @@
     &nbsp;
     &nbsp;
     <span i18n="@@tourType-teamSize">Team size</span>:
-    {{teamSizeLabel()}}
+    {{teamSizeLabel(navigationService.tournament().teamSizeMode)}}
+    @if (navigationService.typeConfig().allowances) {
+      &nbsp;
+      &nbsp;
+      <span i18n="@@tourType-allowance">Handicap allowance</span>:
+      {{allowanceLabel()}}
+    }
   } @else {
   <span i18n="@@addTour-maxPlayHcp">Max. playing hcp</span>
   {{navigationService.tournament().maxPlayHcp}}

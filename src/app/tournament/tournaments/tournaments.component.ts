@@ -13,6 +13,7 @@ import { TournamentRoundsComponent } from '../tournament-rounds/tournament-round
 import { AddTournamentComponent } from '../add-tournament/add-tournament.component';
 import { AddRoundComponent } from '../add-round/add-round.component';
 import { AddTeamRoundComponent } from '../add-team-round/add-team-round.component';
+import { AddFbTeamRoundComponent } from '../add-fb-team-round/add-fb-team-round.component';
 import { CourseInfoComponent } from '../course-info/course-info.component';
 import { LoadingDirective } from '@/_helpers/directives/LoadingDirective';
 import { tournamentTypeConfig } from '../_helpers/tournament-type.registry';
@@ -101,6 +102,7 @@ export const tournamentRoutes: Routes = [
   { path: 'addTournament', component: AddTournamentComponent, canActivate: [AuthGuard] },
   { path: 'addRound', component: AddRoundComponent, canActivate: [AuthGuard] },
   { path: 'addTeamRound', component: AddTeamRoundComponent, canActivate: [AuthGuard] },
+  { path: 'addFbTeamRound', component: AddFbTeamRoundComponent, canActivate: [AuthGuard] },
   { path: 'courseInfo', component: CourseInfoComponent, canActivate: [AuthGuard] },
 
 ];

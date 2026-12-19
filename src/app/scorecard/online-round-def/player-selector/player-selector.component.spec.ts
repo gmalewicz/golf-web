@@ -279,6 +279,37 @@ describe('PlayerSelectorComponent', () => {
     expect(rounds.every(r => r.format === Format.TEXAS_SCRAMBLE)).toBeTrue();
   });
 
+  it('onStartOnlineRound should send one team of 2 players and the allowance for four ball stroke play round with 2 players', () => {
+
+    fixture.detectChanges();
+
+    component.onPlayers(2);
+    (component as unknown as Record<string, (...args: unknown[]) => unknown>).playersSgn =
+      signal([{ id: 1, nick: 'a' }, { id: 2, nick: 'b' }]);
+
+    component.playerDataModel.update(current => ({ ...current, mpFormat: '0.85' }));
+    for (let i = 0; i < 4; i++) {
+      component.playerDataForm.teeDropDowns[i].tee().controlValue.set('1');
+    }
+
+    component.onStartOnlineRound(new Event('submit'));
+
+    expect(scorecardHttpSpy.addOnlineRounds).toHaveBeenCalled();
+    const rounds = scorecardHttpSpy.addOnlineRounds.calls.mostRecent().args[0];
+    expect(rounds.map(r => r.team)).toEqual([1, 1]);
+    expect(rounds.every(r => r.mpFormat === 0.85 && r.format === Format.FOUR_BALL_STROKE_PLAY)).toBeTrue();
+  });
+
+  it('should enable the 2 players option and keep the 1 player option disabled for four ball stroke play', () => {
+
+    fixture.detectChanges();
+
+    const buttons: HTMLButtonElement[] = [...fixture.nativeElement.querySelectorAll('.btn-group button')];
+    const disabled = (label: string) => buttons.find(b => b.textContent?.trim() === label)?.classList.contains('disabled');
+    expect(disabled('2 players')).toBeFalse();
+    expect(disabled('1 player')).toBeTrue();
+  });
+
   it('should show the 35% / 15% allowance for a texas scramble team of 2 players', () => {
 
     httpServiceSpy.getTees.and.returnValue(of([{ id: 1, sex: false, tee: 'Blue', teeType: 0, cr: 72, sr: 113 }]));

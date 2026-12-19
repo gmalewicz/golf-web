@@ -109,6 +109,48 @@ describe('AddTournamentComponent', () => {
       type: TournamentType.TEXAS_SCRAMBLE, teamSizeMode: TeamSizeMode.MIXED, playHcpMultiplayer: 1, maxPlayHcp: 54 }));
   });
 
+  it('should send the allowance and the fixed team size and playing handicap parameters for a Four Ball Stroke Play tournament', () => {
+    standardSetup();
+    const add = spyOn(fixture.debugElement.injector.get(TournamentHttpService), 'addTournament').and.callThrough();
+    component.f.name.setValue('Four Ball Cup');
+    component.f.startDate.setValue('2023/10/10');
+    component.f.endDate.setValue('2023/10/10');
+    component.f.type.setValue(String(TournamentType.FOUR_BALL_STROKE_PLAY));
+    // the hidden playing handicap parameter is not validated
+    component.f.maxPlayHcp.setValue('abc');
+    fixture.detectChanges();
+
+    expect(component.f.playHcpMultiplayer.value).toBe('0.85');
+    expect(fixture.nativeElement.querySelector('#maxPlayHcp')).toBeNull();
+    expect(fixture.nativeElement.querySelector('#teamSizeMode')).toBeNull();
+    expect(fixture.nativeElement.querySelector('#playHcpMultiplayer')).toBeTruthy();
+    expect(fixture.nativeElement.querySelector('#tournamentInfo')).toBeTruthy();
+
+    component.onSubmit();
+    expect(add).toHaveBeenCalledWith(jasmine.objectContaining({
+      type: TournamentType.FOUR_BALL_STROKE_PLAY, teamSizeMode: TeamSizeMode.TWO, playHcpMultiplayer: 0.85, maxPlayHcp: 54 }));
+
+    component.f.playHcpMultiplayer.setValue('0.9');
+    component.onSubmit();
+    expect(add).toHaveBeenCalledWith(jasmine.objectContaining({ playHcpMultiplayer: 0.9 }));
+  });
+
+  it('should restore the stroke play parameters when the type is changed back', () => {
+    standardSetup();
+    component.f.type.setValue(String(TournamentType.FOUR_BALL_STROKE_PLAY));
+    component.f.type.setValue(String(TournamentType.STROKE_PLAY));
+    fixture.detectChanges();
+
+    expect(component.f.playHcpMultiplayer.value).toBe('1');
+    expect(component.f.maxPlayHcp.enabled).toBeTrue();
+    expect(fixture.nativeElement.querySelector('#maxPlayHcp')).toBeTruthy();
+  });
+
+  it('should list the registry types in the type select', () => {
+    standardSetup();
+    expect(component.tournamentTypes.map(t => t.shortLabel)).toEqual(['SP', 'TS', 'FB']);
+  });
+
   afterEach(() => {
     localStorage.removeItem('currentPlayer');
   });

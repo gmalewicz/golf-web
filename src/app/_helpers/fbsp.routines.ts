@@ -1,7 +1,28 @@
+import { Course, Hole, teeTypes } from '@/_models';
 import { ballPickedUpStrokes } from './common';
+import { calculateHoleHCP, calculateUnroundedCourseHCP } from './whs.routines';
 
 const HOLES = 18;
 const HALF = 9;
+
+/**
+ * Playing handicap of a player on an 18 holes tee: the allowance is applied to the unrounded course HCP and
+ * the result is rounded once, the same as in the online score card and on the backend.
+ */
+export function calculateFbspPlayingHcp(whs: number, sr: number, cr: number, par: number, allowance: number): number {
+  return Math.round(calculateUnroundedCourseHCP(teeTypes.TEE_TYPE_18, whs, sr, cr, par) * allowance);
+}
+
+/**
+ * Handicap strokes received on each hole [player][hole] for the playing handicaps, the holes ordered by number.
+ */
+export function calculateFbspHoleHcp(playingHcps: number[], holes: Hole[]): number[][] {
+
+  const holeHcp: number[][] = playingHcps.map(() => new Array(HOLES).fill(0));
+  const course = { name: '', par: 0, holes } as Course;
+  playingHcps.forEach((hcp, idx) => calculateHoleHCP(idx, teeTypes.TEE_TYPE_18, hcp, holeHcp, course));
+  return holeHcp;
+}
 
 export interface FbspTeamResult {
   team: number;
