@@ -148,10 +148,7 @@ export class AddTournamentComponent implements OnInit {
     } else if (config.allowances) {
       playHcpMultiplayer = +this.f.playHcpMultiplayer.value;
     }
-    let teamSizeMode: number | undefined = config.fixedTeamSizeMode;
-    if (config.teamSizeSelectable) {
-      teamSizeMode = +this.f.teamSizeMode.value;
-    }
+    const teamSizeMode = config.teamSizeSelectable ? +this.f.teamSizeMode.value : undefined;
 
     const tournament: Tournament = {
       player: {

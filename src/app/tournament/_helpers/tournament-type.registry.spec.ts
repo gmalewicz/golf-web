@@ -1,5 +1,5 @@
 import { Format } from '@/_models/format';
-import { TeamSizeMode, TournamentType } from '../_models/tournamentType';
+import { TournamentType } from '../_models/tournamentType';
 import { tournamentTypeConfig } from './tournament-type.registry';
 
 describe('tournament type registry', () => {
@@ -37,8 +37,7 @@ describe('tournament type registry', () => {
     expect(config.isRoundEligible(Format.STROKE_PLAY)).toBeFalse();
     expect(config.allowances).toEqual([1, 0.9, 0.85]);
     expect(config.defaultAllowance).toBe(0.85);
-    expect(config.teamSizeSelectable).toBeFalse();
-    expect(config.fixedTeamSizeMode).toBe(TeamSizeMode.TWO);
+    expect(config.teamSizeSelectable).toBeTrue();
     expect(config.playingHcpFields).toBeFalse();
     expect(config.teamIndex).toBeFalse();
     expect(config.roundDetails).toBe('players');

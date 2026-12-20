@@ -10,13 +10,14 @@ import { AutoTabDirective } from '../add-round/AutoTab.directive';
 import { TeamRound, TournamentRound, TournamentTeam } from '../_models';
 import { AddTeamRoundBase, HOLES, PICKED_UP } from '../add-team-round/add-team-round.base';
 
-const PLAYERS = 2;
+// the largest team (3 players); the rows of the players that are not in the selected team stay empty
+const MAX_PLAYERS = 3;
 
-const emptyScores = (): string[][] => Array.from({ length: PLAYERS }, () => new Array(HOLES).fill(''));
+const emptyScores = (): string[][] => Array.from({ length: MAX_PLAYERS }, () => new Array(HOLES).fill(''));
 
 /**
  * Entry of a Four Ball Stroke Play team round on behalf of a team: the tee and the 18 gross strokes of each of the
- * two team players. Putts and penalties are not entered; they are not required for a tournament. The playing
+ * team players (2 or 3). Putts and penalties are not entered; they are not required for a tournament. The playing
  * handicaps and the team net result (the better net score of the players on each hole) are shown as a preview.
  * In the edit mode (roundId in the navigation state) the team is locked and the round is replaced.
  */
@@ -51,25 +52,28 @@ export class AddFbTeamRoundComponent extends AddTeamRoundBase {
     });
   });
 
-  // true when the holes and the playing handicaps of both team players are known
+  // number of the players of the selected team
+  private readonly teamSize = computed(() => this.team()?.players.length ?? 0);
+
+  // true when the holes and the playing handicaps of all team players are known
   private readonly hcpsAvailable = computed(() => {
     const hcps = this.playingHcps();
-    return this.holes().length === HOLES && hcps.length === PLAYERS && !hcps.includes(undefined);
+    return this.holes().length === HOLES && hcps.length > 0 && !hcps.includes(undefined);
   });
 
   // handicap strokes of each team player on each hole, none until the tees are selected
   readonly holeHcp = computed<number[][]>(() => {
     const hcps = this.playingHcps();
     if (!this.hcpsAvailable()) {
-      return Array.from({ length: PLAYERS }, () => new Array(HOLES).fill(0));
+      return Array.from({ length: Math.max(this.teamSize(), 1) }, () => new Array(HOLES).fill(0));
     }
     return calculateFbspHoleHcp(hcps as number[], this.holes());
   });
 
-  // the team net result per hole; a hole is known only when both players entered the score
+  // the team net result per hole; a hole is known only when all players entered the score
   readonly teamResult = computed(() => {
-    const strokes = this.scores().map(score => score.map(s => s === 'x' ? PICKED_UP : +s));
-    return calculateFbspTeamResults(strokes, [1, 1], this.holeHcp()).teams[0];
+    const strokes = this.scores().slice(0, this.teamSize()).map(score => score.map(s => s === 'x' ? PICKED_UP : +s));
+    return calculateFbspTeamResults(strokes, strokes.map(() => 1), this.holeHcp()).teams[0];
   });
 
   // playing handicaps of the team players of an added round, e.g. 12 / 8
@@ -89,7 +93,7 @@ export class AddFbTeamRoundComponent extends AddTeamRoundBase {
     if (net !== undefined) {
       return String(net);
     }
-    return this.scores().every(score => score[hole] !== '') ? 'x' : '';
+    return this.scores().slice(0, this.teamSize()).every(score => score[hole] !== '') ? 'x' : '';
   }
 
   // true when at least one hole has the team result
@@ -115,12 +119,10 @@ export class AddFbTeamRoundComponent extends AddTeamRoundBase {
   }
 
   protected applyScoreCards(team: TournamentTeam, scoreCards: ScoreCard[]) {
-    this.scores.set(team.players.map(member => {
-      const score = new Array(HOLES).fill('');
-      scoreCards.filter(sc => sc.player?.id === member.playerId)
-        .forEach(sc => score[sc.hole - 1] = sc.stroke >= PICKED_UP ? 'x' : String(sc.stroke));
-      return score;
-    }));
+    const scores = emptyScores();
+    team.players.forEach((member, idx) => scoreCards.filter(sc => sc.player?.id === member.playerId)
+      .forEach(sc => scores[idx][sc.hole - 1] = sc.stroke >= PICKED_UP ? 'x' : String(sc.stroke)));
+    this.scores.set(scores);
   }
 
   protected clearScores() {
@@ -128,7 +130,7 @@ export class AddFbTeamRoundComponent extends AddTeamRoundBase {
   }
 
   protected scoresComplete(): boolean {
-    return this.scores().every(score => !score.includes(''));
+    return this.scores().slice(0, this.teamSize()).every(score => !score.includes(''));
   }
 
   // the strokes of each player are sent with the tee of the player, the top level strokes are not used

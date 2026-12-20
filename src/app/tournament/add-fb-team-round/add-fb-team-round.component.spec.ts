@@ -164,6 +164,33 @@ describe('AddFbTeamRoundComponent', () => {
     expect(component.scores()[0][0]).toBe('');
   });
 
+  it('should enter the strokes of each player of a team of 3 players', () => {
+    setup({ tournament, course });
+    const team3: TournamentTeam = { id: 8, teamNumber: 2, players: [...team.players, { playerId: 3, nick: 'Ola' }] };
+    component.teams.set([team3]);
+    component.players.update(players => [...players, { playerId: 3, nick: 'Ola', whs: 30, sex: false } as typeof players[0]]);
+    const add = spyOn(tournamentHttpService, 'addTeamRoundOnBehalf').and.callThrough();
+
+    component.onTeamChange(8);
+    component.onTeeChange(1, 10);
+    component.onTeeChange(2, 11);
+    component.onTeeChange(3, 10);
+    fill(0, '5');
+    fill(1, '6');
+    expect(component.buildTeamRound()).toBeUndefined();
+    fill(2, '7');
+    fixture.detectChanges();
+
+    expect(fixture.nativeElement.querySelector('#fbPlayer2')).toBeTruthy();
+    expect(component.playingHcps()).toHaveSize(3);
+    expect(component.holeHcp()).toHaveSize(3);
+    expect(component.teamResult().total).toBe(80);
+
+    component.submit();
+    expect(add.calls.mostRecent().args[2].playerTees).toHaveSize(3);
+    expect(add.calls.mostRecent().args[2].playerTees![2]).toEqual({ playerId: 3, teeId: 10, strokes: new Array(18).fill(7) });
+  });
+
   it('should keep the entry when the round is rejected', () => {
     setup({ tournament, course });
     spyOn(tournamentHttpService, 'addTeamRoundOnBehalf').and.returnValue(throwError(() => new Error('rejected')));
