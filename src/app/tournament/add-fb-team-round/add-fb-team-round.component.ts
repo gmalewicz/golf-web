@@ -99,6 +99,12 @@ export class AddFbTeamRoundComponent extends AddTeamRoundBase {
   // true when at least one hole has the team result
   readonly hasTeamResult = computed(() => this.hcpsAvailable() && this.teamResult().holes.some(net => net !== undefined));
 
+  // each newly selected team starts with empty rows, scores of a previous (larger) team must not reappear
+  override onTeamChange(teamId: number) {
+    super.onTeamChange(teamId);
+    this.clearScores();
+  }
+
   onKey(box: HTMLInputElement, player: number, hole: number) {
     const valid = box.value.search('^(1[0-5]|[1-9]|x)$') !== -1;
     if (!valid) {
