@@ -164,6 +164,54 @@ describe('AddFbTeamRoundComponent', () => {
     expect(component.scores()[0][0]).toBe('');
   });
 
+  it('should enter the strokes of each player of a team of 3 players', () => {
+    setup({ tournament, course });
+    const team3: TournamentTeam = { id: 8, teamNumber: 2, players: [...team.players, { playerId: 3, nick: 'Ola' }] };
+    component.teams.set([team3]);
+    component.players.update(players => [...players, { playerId: 3, nick: 'Ola', whs: 30, sex: false } as typeof players[0]]);
+    const add = spyOn(tournamentHttpService, 'addTeamRoundOnBehalf').and.callThrough();
+
+    component.onTeamChange(8);
+    component.onTeeChange(1, 10);
+    component.onTeeChange(2, 11);
+    component.onTeeChange(3, 10);
+    fill(0, '5');
+    fill(1, '6');
+    expect(component.buildTeamRound()).toBeUndefined();
+    // player 3 (playing hcp 26 = 2 strokes on hole 1) has the strictly lowest net on hole 1: 3 - 2 = 1 < 5 - 1 = 4 and 6 - 1 = 5
+    fill(2, '7', { 0: '3' });
+    fixture.detectChanges();
+
+    expect(fixture.nativeElement.querySelector('#fbPlayer2')).toBeTruthy();
+    expect(component.playingHcps()).toEqual([10, 16, 26]);
+    expect(component.holeHcp()).toHaveSize(3);
+    expect(component.holeHcp()[2][0]).toBe(2);
+    expect(component.holeNet(0)).toBe('1');
+    // 80 of the team of 2 players minus the 3 strokes gained on hole 1
+    expect(component.teamResult().total).toBe(77);
+
+    component.submit();
+    expect(add.calls.mostRecent().args[2].playerTees).toHaveSize(3);
+    expect(add.calls.mostRecent().args[2].playerTees![2]).toEqual({ playerId: 3, teeId: 10, strokes: [3, ...new Array(17).fill(7)] });
+  });
+
+  it('should clear the scores when another team is selected', () => {
+    setup({ tournament, course });
+    const team3: TournamentTeam = { id: 8, teamNumber: 2, players: [...team.players, { playerId: 3, nick: 'Ola' }] };
+    const other3: TournamentTeam = { id: 9, teamNumber: 3, players: [...team.players, { playerId: 4, nick: 'Ela' }] };
+    component.teams.set([team, team3, other3]);
+
+    component.onTeamChange(8);
+    fill(0, '5');
+    fill(1, '6');
+    fill(2, '7');
+    component.onTeamChange(7);
+    component.onTeamChange(9);
+
+    expect(component.scores().flat().every(s => s === '')).toBeTrue();
+    expect(component.playerTees()).toEqual({});
+  });
+
   it('should keep the entry when the round is rejected', () => {
     setup({ tournament, course });
     spyOn(tournamentHttpService, 'addTeamRoundOnBehalf').and.returnValue(throwError(() => new Error('rejected')));

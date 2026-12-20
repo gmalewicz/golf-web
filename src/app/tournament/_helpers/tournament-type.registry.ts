@@ -30,10 +30,8 @@ export interface TournamentTypeConfig {
   // handicap allowances selectable in the add tournament form (undefined - the type has no allowance selection)
   allowances?: number[];
   defaultAllowance?: number;
-  // the team size is selected by the owner (otherwise fixedTeamSizeMode applies)
+  // the team size is selected by the owner (team tournaments only)
   teamSizeSelectable: boolean;
-  // TeamSizeMode of a team tournament with the team size fixed by the format
-  fixedTeamSizeMode?: number;
   // the owner defines the playing HCP multiplier and the max. playing HCP (stroke play)
   playingHcpFields: boolean;
   // show the indicative team index and the allowance percentages of the team players
@@ -97,12 +95,11 @@ export const TOURNAMENT_TYPES: Record<number, TournamentTypeConfig> = {
     isRoundEligible: (format: number) => format === Format.FOUR_BALL_STROKE_PLAY,
     allowances: [1, 0.9, 0.85],
     defaultAllowance: 0.85,
-    teamSizeSelectable: false,
-    fixedTeamSizeMode: TeamSizeMode.TWO,
+    teamSizeSelectable: true,
     playingHcpFields: false,
     teamIndex: false,
     roundDetails: 'players',
-    tournamentInfo: () => $localize`:@@tourType-fourBallInfo:Teams of 2 players. The handicap allowance is applied to the course handicap of each player; the team score of a hole is the better net score of the two players.`
+    tournamentInfo: () => $localize`:@@tourType-fourBallInfo:Teams of 2 or 3 players. The handicap allowance is applied to the course handicap of each player; the team score of a hole is the best net score of the team players.`
   }
 };
 
