@@ -109,7 +109,7 @@ Both load balancer ports forward to Apache port 80; the load balancer decrypts 4
 * **The Service change must not ship with Release 1.** CI applies the whole `config/deployment.yml` on every tagged release, so a new Service merged into it would cut over to the DO certificate at the next release, while the existing certificate is still valid (D6). Today the file contains only the Deployment, so releases do not touch the Service. The new definition (5.1) is added to `deployment.yml` only at the cut-over. Before that, save the live passthrough Service for the rollback: `kubectl get svc golf-web-lb -o yaml`.
 * Add a `readinessProbe` (TCP or HTTP GET `/` on port 80) so the load balancer sends traffic only to a ready pod.
 * The CI step `kubectl delete deployment golf-web` ("node is very small") was needed because of the ReadWriteOnce volume and the small node. Once the PVC is gone the rollout may use the default `RollingUpdate` if the node has room for a second 100Mi pod, otherwise leave the step (decision of the owner, not required for this CR).
-* `golf-kubernetes`: no change; the local environment keeps the hostPath certificate files, which activates the SSL vhost through the `IfFile` condition.
+* `golf-kubernetes`: only the same `readinessProbe` (`golf-chart/templates/golf-web.yml` and `helpers/golf-web.yml`); the local environment keeps the hostPath certificate files, which activates the SSL vhost through the `IfFile` condition.
 
 ## 6. Migration / rollout plan
 
