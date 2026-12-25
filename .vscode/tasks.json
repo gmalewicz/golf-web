@@ -84,7 +84,7 @@
 		{
 			"label": "npm update safe packages",
 			"type": "shell",
-			"command": "npm install @eslint/eslintrc@3.3.6 @fortawesome/fontawesome-svg-core@7.3.0 @fortawesome/free-solid-svg-icons@7.3.0 @stomp/rx-stomp@2.4.0 @types/node@24.13.3 cypress@15.18.1 eslint@10.7.0 inquirer@13.4.3 jasmine-core@6.3.0 zone.js@0.16.2 --legacy-peer-deps 2>&1 | Select-Object -Last 15"
+			"command": "npm install @eslint/eslintrc@3.3.6 @fortawesome/fontawesome-svg-core@7.3.0 @fortawesome/free-solid-svg-icons@7.3.0 @stomp/rx-stomp@2.4.0 @types/node@24.13.3 cypress@15.18.1 eslint@10.7.0 jasmine-core@6.3.0 zone.js@0.16.2 --legacy-peer-deps 2>&1 | Select-Object -Last 15"
 		},
 		{
 			"label": "check fontawesome v5 peers",
