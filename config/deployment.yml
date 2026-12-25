@@ -30,6 +30,12 @@ spec:
            name: http
          - containerPort: 443
            name: https
+        readinessProbe:
+          httpGet:
+            path: /
+            port: http
+          periodSeconds: 10
+          timeoutSeconds: 5
         volumeMounts:
         - mountPath: "/cert"
           name: cert-storage

@@ -310,13 +310,15 @@ describe('PlayerSelectorComponent', () => {
     expect(disabled('1 player')).toBeTrue();
   });
 
-  it('should show the 35% / 15% allowance for a texas scramble team of 2 players', () => {
+  it('should show the 35% / 15% allowance for a texas scramble team of 2 players', async () => {
 
     httpServiceSpy.getTees.and.returnValue(of([{ id: 1, sex: false, tee: 'Blue', teeType: 0, cr: 72, sr: 113 }]));
     (component as unknown as Record<string, (...args: unknown[]) => unknown>).formatSgn = signal(Format.TEXAS_SCRAMBLE);
     (component as unknown as Record<string, (...args: unknown[]) => unknown>).courseSgn =
       signal({ id: 123, par: 72, holes: [], tees: [] });
     fixture.detectChanges();
+    // mat-select reads its field in a microtask after creation, removing its row earlier logs NG01904
+    await fixture.whenStable();
 
     component.onPlayers(2);
     component.playersSgn.set([{ id: 1, nick: 'a', whs: 30 }, { id: 2, nick: 'b', whs: 10 }]);
