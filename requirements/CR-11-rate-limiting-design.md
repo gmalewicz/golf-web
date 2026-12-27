@@ -25,6 +25,7 @@ status: Draft
 | v0.1 | 2026-12-25 | Grzegorz Malewicz | Initial draft. Prospective mode, based on the evidence in the appendix. Sections 4 to 6 are filled in directly because a complete design was requested. |
 | v0.2 | 2026-12-27 | Grzegorz Malewicz | Prospective mode, input: removal of the unused game functionality from `golf-app`. `SendGame` no longer exists, so email limits, the acceptance check and the evidence now cover only tournament and league notifications. No limit values changed. |
 | v0.3 | 2026-12-27 | Grzegorz Malewicz | Prospective mode, input: read-only checks of production and the owner's answers to the open questions. Q1 and Q2 are closed. PZG limits are sized for tournaments of up to 1,000 players. Added: social login limit, email counting rule, later email enforcement, safer load balancer rollback. |
+| v0.4 | 2026-12-27 | Grzegorz Malewicz | Aligned with CR-10, which later moves TLS to the load balancer. CR-11 is released first; CR-10 keeps PROXY protocol. No change to this release. |
 
 ## Executive Summary
 
@@ -132,6 +133,7 @@ The only limiter today blocks an IP after four failed captchas. It reads the cli
 
 ## Future Expansion
 
+- **TLS on the load balancer (CR-10, cut-over by 2027-04-12):** Apache then receives plain HTTP. PROXY protocol stays, on a new port 8081, so the limits do not change. The steps are in `CR-10-automatic-tls-certificates-design.md`, decision D7.
 - **More than one `golf-app` replica:** limits would apply per replica. Move the buckets to a shared store (Bucket4j supports Redis-compatible stores) before scaling out. The WebSocket broker is also in memory and would need the same review.
 - **Distributed login attacks:** many IPs trying many nicknames are only slowed by these limits. A CAPTCHA after repeated failures would be the next step.
 
@@ -221,7 +223,7 @@ flowchart TB
 |---|---|---|---|
 | A. PROXY protocol on `REGIONAL` | Keeps IP, DNS, certificates and TLS in Apache | Load balancer and Apache must agree | **Selected** |
 | B. Switch to `REGIONAL_NETWORK` | Real IP without Apache changes | Public preview, no IPv6, and replacing the load balancer may change the public IP | Rejected; production uses `REGIONAL` |
-| C. End TLS at the load balancer | Load balancer adds `X-Forwarded-For` | Moves certificates; traffic inside the cluster needs new TLS handling | Rejected |
+| C. End TLS at the load balancer | Load balancer adds `X-Forwarded-For` | Moves certificates and needs the DNS move of CR-10 first | Not for this release; done later by CR-10, which keeps PROXY protocol |
 | D. `externalTrafficPolicy: Local` only | One-line change | Does not work on `REGIONAL` | Rejected |
 
 ### Limiting PZG traffic
@@ -247,6 +249,7 @@ flowchart TB
 | Constraint | Production always runs the `latest` image. The pipeline replaces `<IMAGE>` in `config/deployment.yml`, but that placeholder is missing from both files | Rolling back to a version is not possible through the pipeline. Set `image: <IMAGE>` in both files before this release |
 | Constraint | Each release deletes the pod before starting the new one, because the node is very small | Every release causes a short outage and resets the counters. Avoid tournament days |
 | Constraint | From DOKS 1.33.1-do.0 the default type is `REGIONAL_NETWORK`, and the repository files set no type | Add `do-loadbalancer-type: "REGIONAL"` to `helpers/golf-web.yml` first. Never delete and recreate the Service without it, because the public IP could change |
+| Constraint | CR-10 replaces the TLS passthrough later | Its Service must keep PROXY protocol and the `REGIONAL` type. Otherwise the limits per IP address are silently skipped, because Apache drops the `X-Forwarded-For` header of the load balancer |
 | Constraint | `helpers/golf-web.yml` also contains the Deployment | Apply only the Service part in step 3 |
 | Constraint | Applying a file from `helpers/` overwrites values changed by hand in production, for example `pzg.enabled` | Run `kubectl diff -f <file>` before each apply and copy wanted differences into the file |
 | Constraint | The K3s setup uses `golf-chart` | DigitalOcean settings go only into `helpers/`. The chart needs only the secret key fix |
