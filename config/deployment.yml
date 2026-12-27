@@ -14,7 +14,8 @@ spec:
     spec:
       containers:
       - name: myweb
-        image: gmalewicz/golf-web
+        # replaced with the released version by .github/workflows/cicd.yml
+        image: <IMAGE>
         envFrom:
         - configMapRef:
             name: golf-web-configmap
