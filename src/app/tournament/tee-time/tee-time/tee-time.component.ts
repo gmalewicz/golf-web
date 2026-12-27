@@ -103,9 +103,6 @@ export class TeeTimeComponent implements OnInit {
   }
 
   saveTeeTimes() {
-    this.navigationService.teeTimeParameters().teeTimes = this.navigationService.teeTimes();
-
-    this.tournamentHttpService.saveTeeTimes(this.navigationService.tournament().id, this.navigationService.teeTimeParameters()).subscribe();
 
     const dialogRef = this.dialog.open(ConfirmationDialogComponent, {
       disableClose: false
@@ -118,7 +115,11 @@ export class TeeTimeComponent implements OnInit {
             this.saveInProgress.set(true);
             const teeTimeParamatersToSave = {...this.navigationService.teeTimeParameters()};
             teeTimeParamatersToSave.teeTimes = this.navigationService.teeTimes();
-            return firstValueFrom(this.tournamentHttpService.saveTeeTimes(this.navigationService.tournament().id, teeTimeParamatersToSave).pipe(map(() => true)));
+            return firstValueFrom(this.tournamentHttpService.saveTeeTimes(this.navigationService.tournament().id, teeTimeParamatersToSave).pipe(map(() => true)))
+              .catch(() => {
+                this.saveInProgress.set(false);
+                return false;
+              });
           }
           return Promise.resolve(false);
         })
@@ -146,7 +147,11 @@ export class TeeTimeComponent implements OnInit {
             const teeTimeParamatersToSave = {...this.navigationService.teeTimeParameters()};
             teeTimeParamatersToSave.teeTimes = this.navigationService.teeTimes();
             teeTimeParamatersToSave.published = TeeTimePublishStatus.STATUS_PUBLISHED;
-            return firstValueFrom(this.tournamentHttpService.saveTeeTimes(this.navigationService.tournament().id, teeTimeParamatersToSave).pipe(map(() => true)));
+            return firstValueFrom(this.tournamentHttpService.saveTeeTimes(this.navigationService.tournament().id, teeTimeParamatersToSave).pipe(map(() => true)))
+              .catch(() => {
+                this.publishInProgress.set(false);
+                return false;
+              });
           }
           return Promise.resolve(false);
         })
@@ -173,7 +178,11 @@ export class TeeTimeComponent implements OnInit {
         mergeMap((result: boolean) => {
           if (result) {
             this.deleteInProgress.set(true);
-            return firstValueFrom(this.tournamentHttpService.deleteTeeTimes(this.navigationService.tournament().id).pipe(map(() => true)));
+            return firstValueFrom(this.tournamentHttpService.deleteTeeTimes(this.navigationService.tournament().id).pipe(map(() => true)))
+              .catch(() => {
+                this.deleteInProgress.set(false);
+                return false;
+              });
           }
           return Promise.resolve(false);
         })
