@@ -10,6 +10,7 @@ import { HttpService } from '@/_services/http.service';
 import { CycleHttpService } from '../cycles/_services/cycleHttp.service';
 import { AuthGuard } from '@/_helpers/auth.guard';
 import { RoleGuard } from '@/_helpers/role.guard';
+import { isRateLimited } from '@/_helpers/rate-limit';
 import { Course } from '@/_models/course';
 import { LoadingDirective } from '@/_helpers/directives/LoadingDirective';
 
@@ -164,9 +165,7 @@ export class Hcp34Component implements OnInit {
           }
 
           return forkJoin({
-            scorecards: forkJoin(
-              players.map((player) => this.cycleHttpService.getScoreCard(player.player_id)),
-            ),
+            scorecards: this.cycleHttpService.getScoreCards(players.map((player) => player.player_id)),
             holes: this.httpService.getHoles(course.id!),
           });
         }),
@@ -195,8 +194,12 @@ export class Hcp34Component implements OnInit {
           this.results.set(rows);
           this.calculated.set(true);
         },
-        error: () => {
+        error: (error: unknown) => {
           this.loading.set(false);
+          // ErrorInterceptor already shows how long to wait
+          if (isRateLimited(error)) {
+            return;
+          }
           this.alertService.error(
             $localize`:@@hcp34-error:Failed to calculate results`,
             false,

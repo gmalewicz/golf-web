@@ -79,7 +79,7 @@ export class RegistrationComponent implements OnInit {
           this.alertService.success($localize`:@@registration-success:Registration successful. Please log in`, true);
           this.router.navigate(['']).then().catch(error => console.log(error));
         })
-    ).subscribe();
+    ).subscribe({ error: () => (this.loading = false) });
   }
 
   sexClick(sex: boolean) {

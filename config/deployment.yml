@@ -31,6 +31,8 @@ spec:
            name: http
          - containerPort: 443
            name: https
+         - containerPort: 8443
+           name: https-proxy
         readinessProbe:
           httpGet:
             path: /

@@ -107,11 +107,14 @@ export class NotificationComponent implements OnInit {
         }
         return Promise.resolve(false);
       })
-    ).subscribe((status: boolean) => {
-      if (status === true) {
-        this.alertService.success($localize`:@@notifications-PublishMsg:Notifications has been sent.`, true);
-        this.router.navigate(['/tournaments']).catch(error => console.log(error));
-      }
+    ).subscribe({
+      next: (status: boolean) => {
+        if (status === true) {
+          this.alertService.success($localize`:@@notifications-PublishMsg:Notifications has been sent.`, true);
+          this.router.navigate(['/tournaments']).catch(error => console.log(error));
+        }
+      },
+      error: () => this.loadingNotify.set(false)
     });
   }
 }

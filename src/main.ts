@@ -15,6 +15,7 @@ import { RoundsNavigationService } from './app/rounds/roundsNavigation.service';
 import { provideCharts, withDefaultRegisterables, BaseChartDirective } from 'ng2-charts';
 import { PlayerDataInterceptor } from './app/_helpers/playerData.interceptor';
 import { SessionRecoveryInterceptor } from './app/_helpers/session.interceptor';
+import { RateLimitRetryInterceptor } from './app/_helpers/rateLimitRetry.interceptor';
 import { ErrorInterceptor } from '@/_helpers';
 import { HTTP_INTERCEPTORS, withInterceptorsFromDi, provideHttpClient, withXhr } from '@angular/common/http';
 import { HttpService } from '@/_services';
@@ -31,6 +32,7 @@ bootstrapApplication(AppComponent, {
       { provide: HTTP_INTERCEPTORS, useClass: ErrorInterceptor, multi: true },
       { provide: HTTP_INTERCEPTORS, useClass: SessionRecoveryInterceptor, multi: true },
       { provide: HTTP_INTERCEPTORS, useClass: PlayerDataInterceptor, multi: true },
+      { provide: HTTP_INTERCEPTORS, useClass: RateLimitRetryInterceptor, multi: true },
       provideCharts(withDefaultRegisterables()),
       RoundsNavigationService,
       provideHttpClient(withXhr(), withInterceptorsFromDi()),
