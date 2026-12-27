@@ -19,13 +19,16 @@ describe('CycleHttpService', () => {
   afterEach(() => httpMock.verify());
 
   it('should read PZG data through the backend', () => {
-    service.getEagleStbResults(12345, 7).subscribe();
-    service.getStrokePlay(12345).subscribe();
-    service.getEagleTournament(12345).subscribe();
+    const received: unknown[] = [];
+    service.getEagleStbResults(12345, 7).subscribe((data) => received.push(data));
+    service.getStrokePlay(12345).subscribe((data) => received.push(data));
+    service.getEagleTournament(12345).subscribe((data) => received.push(data));
 
-    httpMock.expectOne('rest/PzgLivescore/12345?format=stb_netto&classification=7');
-    httpMock.expectOne('rest/PzgLivescore/12345?format=sp_brutto&classification=0');
-    httpMock.expectOne('rest/PzgTournament/12345');
+    httpMock.expectOne('rest/PzgLivescore/12345?format=stb_netto&classification=7').flush('stableford');
+    httpMock.expectOne('rest/PzgLivescore/12345?format=sp_brutto&classification=0').flush('stroke play');
+    httpMock.expectOne('rest/PzgTournament/12345').flush('tournament');
+
+    expect(received).toEqual(['stableford', 'stroke play', 'tournament']);
   });
 
   it('should load at most six score cards at a time and keep their order', () => {

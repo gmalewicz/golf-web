@@ -85,7 +85,7 @@ export class CycleHttpService {
       mergeMap((playerNo, index) => this.getScoreCard(playerNo).pipe(map((scoreCard) => ({ index, scoreCard }))),
         MAX_PARALLEL_SCORE_CARDS),
       toArray(),
-      map((results) => results.sort((a, b) => a.index - b.index).map((result) => result.scoreCard)),
+      map((results) => results.toSorted((a, b) => a.index - b.index).map((result) => result.scoreCard)),
     );
   }
 
