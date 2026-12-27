@@ -98,6 +98,7 @@ The golf application has no working rate limiting: passwords can be guessed with
   - [Multi-Site Consideration](#multi-site-consideration)
   - [Other items as Needed](#other-items-as-needed)
     - [Rollout](#rollout)
+    - [Rollback order](#rollback-order)
     - [Acceptance checks in production](#acceptance-checks-in-production)
   - [Automation](#automation)
 - [Design Review](#design-review)
@@ -238,7 +239,7 @@ flowchart TB
 
 **Selected strategy:** A in both cases, with all limits in the backend.
 
-**Rationale:** it closes every gap found, adds one Java library and no new infrastructure, and each step can be reverted on its own.
+**Rationale:** it closes every gap found, adds one Java library and no new infrastructure, and each step can be released separately and reverted in the order given in [Rollback order](#rollback-order).
 
 ## Design and Implementation Constraints, Dependencies, and Assumptions
 
@@ -618,18 +619,29 @@ N/A. One region and one cluster.
 
 ### Rollout
 
-Each step can be released and reverted on its own.
+Each step can be released on its own. Steps 1 to 3 depend on each other, so revert them in reverse order (see [Rollback order](#rollback-order)).
 
 | Step | Change | Check before continuing | Revert |
 |---|---|---|---|
 | 0 | Commit the game removal; restore the `<IMAGE>` placeholder; add the `REGIONAL` type to `helpers/golf-web.yml`; fix the two secret keys in the chart (K3s only) | The deployed image shows a version; registration and Facebook login work on K3s | Revert the commit |
-| 1 | `golf-app`: limits in `SHADOW`, PZG endpoints, `register-ip` replaces the captcha limiter | Normal use; `client_ip_unresolved` is expected at this stage | Previous image |
-| 2 | `golf-web`: port 8443, header removal, 429 handling, new PZG endpoints | Site works on 443; port 8443 is listening | Previous image |
+| 1 | `golf-app`: limits in `SHADOW`, PZG endpoints, `register-ip` replaces the captcha limiter | Normal use; `client_ip_unresolved` is expected at this stage | Revert step 2 first, then the `golf-app` image from before step 1 |
+| 2 | `golf-web`: port 8443, header removal, 429 handling, new PZG endpoints | Site works on 443; port 8443 is listening | Revert step 3 first, then the `golf-web` image from before step 2 |
 | 3 | Save the live Service (`kubectl get svc golf-web-lb -o yaml`) and remove `resourceVersion`, `uid` and `status` from the copy. Then apply only the new Service from `helpers/golf-web.yml` at a quiet time | Public IP unchanged; Apache logs show your own public IP; a forged header has no effect; no `client_ip_unresolved` | Apply the saved copy. It must contain the `REGIONAL` type |
 | 4 | Set `ENFORCE` in `helpers/golf-app-configmap.yml`, apply it and restart the pod: login and registration first; email, social login, PZG and the rest after a tournament has run in shadow mode. `ws-user` stays in `SHADOW` | Rejections look like abuse, not players; one large tournament import works | Set the policy to `SHADOW` |
 | 5 | Remove the `/api/` proxies from Apache | `/api/` no longer reaches PZG | Previous image |
 
 Between steps 1 and 3 the per-IP policies are inactive because the client IP is still unknown. Login by nickname and email limits are already evaluated, but only logged. Registration has no working limiter from step 1 until step 4, because step 1 removes the captcha limiter. This is accepted (D13): captcha itself still applies.
+
+### Rollback order
+
+To roll back the frontend or backend image, undo only the steps that are already released, in this order. For the frontend alone, stop after point 3.
+
+1. **Load balancer (step 3):** apply the saved Service. This restores `targetPort: 443` and turns PROXY protocol off. Check that the site works before continuing. The older frontend does not listen on port 8443, so the site would be unreachable without this.
+2. **Frontend (step 2):** deploy the `golf-web` image from before step 2. It reads PZG data through Apache's `/api/` proxy, so it works with both the old and the new backend. After step 5, the image just before the current one is not old enough: it still calls `/rest/Pzg*`.
+3. **Check:** adding a tournament to a cycle and the hcp34 page work.
+4. **Backend (step 1):** deploy the `golf-app` image from before step 1.
+
+If the backend goes first, the frontend calls `/rest/Pzg*` endpoints that no longer exist, and the cycles and hcp34 pages fail. This rollback also brings back the anonymous PZG proxy, so keep it short.
 
 ### Acceptance checks in production
 
