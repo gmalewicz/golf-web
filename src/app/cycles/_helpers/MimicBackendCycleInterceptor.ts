@@ -54,7 +54,7 @@ export class MimicBackendCycleInterceptor implements HttpInterceptor{
         , status: 200}));
         observer.complete();
       });
-    } else if (req.url.startsWith('api/_tournament/livescore/get_livescore') && (req.method === 'GET')) {
+    } else if (req.url.startsWith('rest/PzgLivescore/') && (req.method === 'GET')) {
 
       return new Observable(observer => {
         observer.next(new HttpResponse<unknown>({body:
@@ -69,7 +69,7 @@ export class MimicBackendCycleInterceptor implements HttpInterceptor{
         , status: 200}));
         observer.complete();
       });
-    } else if (req.url.startsWith('api/_tournament/tournament/get_tournament') && (req.method === 'GET')) {
+    } else if (req.url.startsWith('rest/PzgTournament/') && (req.method === 'GET')) {
 
       return new Observable(observer => {
         observer.next(new HttpResponse<unknown>({body:
@@ -86,7 +86,7 @@ export class MimicBackendCycleInterceptor implements HttpInterceptor{
         , status: 200}));
         observer.complete();
       });
-    } else if (req.url.startsWith('api/_tournament/scorecard/get_scorecard') && (req.method === 'GET')) {
+    } else if (req.url.startsWith('rest/PzgScorecard/') && (req.method === 'GET')) {
 
       return new Observable(observer => {
         observer.next(new HttpResponse<unknown>({body:

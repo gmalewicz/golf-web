@@ -10,7 +10,7 @@ import { By } from '@angular/platform-browser';
 
 import { UpdatePlayerComponent } from './update-player.component';
 import { provideRouter, withPreloading, PreloadAllModules } from '@angular/router';
-import { MatDialogMock } from '@/_helpers/test.helper';
+import { MatDialogMock, rateLimited } from '@/_helpers/test.helper';
 import { MatDialog } from '@angular/material/dialog';
 
 describe('UpdatePlayerComponent', () => {
@@ -94,6 +94,25 @@ describe('UpdatePlayerComponent', () => {
     btnElement.nativeElement.click();
     tick();
     expect(component.f.email.value).toContain('test@gmail.com');
+  }));
+
+  it('should clear loading when the update fails', () => {
+    const updatePlayer = spyOn(TestBed.inject(HttpService), 'updatePlayer')
+      .and.returnValue(rateLimited());
+    component.f.whs.setValue('43.2');
+    component.onSubmit();
+    expect(updatePlayer).toHaveBeenCalled();
+    expect(component.loading).toBeFalse();
+    expect(TestBed.inject(AuthenticationService).currentPlayerValue.whs).not.toBe(43.2);
+  });
+
+  it('should clear the spinner when removing the email fails', fakeAsync(() => {
+    spyOn(TestBed.inject(HttpService), 'deleteEmail').and.returnValue(rateLimited());
+    component.onRemove();
+    expect(component.removeEmail).toBeTrue();
+    tick();
+    expect(component.removeEmail).toBeFalse();
+    expect(component.f.removeEmail.value).toBeFalse();
   }));
 
   it('should test remove email', fakeAsync(() => {

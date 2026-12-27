@@ -60,7 +60,7 @@ export class UpdRoundHcpComponent implements OnInit {
           this.updRoundHcpLoading = false;
           this.router.navigate(['/home']).catch(error => console.log(error));
         })
-    ).subscribe();
+    ).subscribe({ error: () => (this.updRoundHcpLoading = false) });
 
   }
 }

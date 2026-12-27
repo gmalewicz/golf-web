@@ -50,7 +50,7 @@ export class MoveCourseComponent implements OnInit {
           this.moveLoading = false;
           this.router.navigate(['/home']).catch(error => console.log(error));
         })
-    ).subscribe();
+    ).subscribe({ error: () => (this.moveLoading = false) });
   }
 }
 

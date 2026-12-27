@@ -6,6 +6,7 @@ import { Injectable, inject } from '@angular/core';
 import { Router } from '@angular/router';
 import { Observable, throwError } from 'rxjs';
 import { catchError, switchMap } from 'rxjs/operators';
+import { isRateLimited } from './rate-limit';
 
 @Injectable()
 export class SessionRecoveryInterceptor implements HttpInterceptor {
@@ -40,6 +41,10 @@ export class SessionRecoveryInterceptor implements HttpInterceptor {
             return this.httpService.refresh(currentPlayer.id).pipe(
               switchMap(() => next.handle(req)),
               catchError((refreshError) => {
+                // the session is still valid, the user only has to wait
+                if (isRateLimited(refreshError)) {
+                  return throwError(() => refreshError);
+                }
                 this.authenticationService.logout();
                 this.router.navigate(['/login']).catch(e => console.log(e));
                 return throwError(() => refreshError);

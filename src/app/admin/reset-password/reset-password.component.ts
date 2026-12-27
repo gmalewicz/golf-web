@@ -62,7 +62,7 @@ export class ResetPasswordComponent implements OnInit {
           this.resetLoading = false;
           this.router.navigate(['/home']).catch(error => console.log(error));
         })
-    ).subscribe();
+    ).subscribe({ error: () => (this.resetLoading = false) });
   }
 }
 

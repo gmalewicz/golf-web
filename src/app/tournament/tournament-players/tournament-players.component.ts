@@ -133,7 +133,11 @@ export class TournamentPlayersComponent extends CreateOrSearchDialogBase impleme
             } else {
               this.deletePlayerinProgress = true;
               this.playerIdx = playerIdx;
-              return firstValueFrom(this.tournamentHttpService.deleteTournamentPlayer(tournamentPlayer.tournamentId, tournamentPlayer.playerId).pipe(map(() => true)));
+              return firstValueFrom(this.tournamentHttpService.deleteTournamentPlayer(tournamentPlayer.tournamentId, tournamentPlayer.playerId).pipe(map(() => true)))
+                .catch(() => {
+                  this.deletePlayerinProgress = false;
+                  return false;
+                });
             }
           return Promise.resolve(false);
         })
@@ -178,15 +182,22 @@ export class TournamentPlayersComponent extends CreateOrSearchDialogBase impleme
 
         let whs: string = result.whs;
         whs = whs.toString().replaceAll(',', '.');
-        this.navigationService.tournamentPlayers()[playerIdx].whs = +whs;
+        const player = this.navigationService.tournamentPlayers()[playerIdx];
+        const previousWhs = player.whs;
+        player.whs = +whs;
 
-        this.tournamentHttpService.updateTournamentPlayer(this.navigationService.tournamentPlayers()[playerIdx]).pipe(
+        this.tournamentHttpService.updateTournamentPlayer(player).pipe(
           tap(() => {
             // tslint:disable-next-line: max-line-length
             this.alertService.success($localize`:@@tourPlr-hcpUpdated:HCP for ${this.navigationService.tournamentPlayers()[playerIdx].nick} has been updated`, false);
             this.updWhsInProgress = false;
           })
-        ).subscribe();
+        ).subscribe({
+          error: () => {
+            player.whs = previousWhs;
+            this.updWhsInProgress = false;
+          }
+        });
       }
     });
   }

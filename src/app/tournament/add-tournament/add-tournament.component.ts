@@ -192,6 +192,6 @@ export class AddTournamentComponent implements OnInit {
             .catch((error) => console.log(error));
         }),
       )
-      .subscribe();
+      .subscribe({ error: () => (this.loading = false) });
   }
 }

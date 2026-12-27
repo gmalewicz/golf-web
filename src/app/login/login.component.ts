@@ -152,6 +152,8 @@ export class LoginComponent implements OnInit {
       this.alertService.error($localize`:@@login-socialFailure:Unable to authenticate player via social media`, false);
     } else if (error === 'playerType') {
       this.alertService.error($localize`:@@login-nickInUse:Incorrect way of log in or nick in use. Login in the same way as you registered (e.g. Facebook) or create the new player.`, false);
+    } else if (error === 'rateLimited') {
+      this.alertService.error($localize`:@@login-socialRateLimited:Too many login attempts. Try again in a few minutes.`, false);
     }
     this.loading = false;
   }

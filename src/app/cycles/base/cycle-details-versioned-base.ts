@@ -182,14 +182,9 @@ export abstract class CycleDetailsVersionedBase extends CycleDetailsBase {
             return Promise.resolve(null);
           }
 
-          const calls: Observable<unknown>[] = [];
-          loadedReareEagleResultSet.forEach((element) => {
-            element.items.forEach((item) => {
-              calls.push(this.cycleHttpService.getScoreCard(item.player_id));
-            });
-          });
+          const playerIds = loadedReareEagleResultSet.flatMap((element) => element.items.map((item) => item.player_id));
 
-          return combineLatest(calls);
+          return playerIds.length === 0 ? Promise.resolve(undefined) : this.cycleHttpService.getScoreCards(playerIds);
         }),
         // merge scorecards with rest of data
         mergeMap((scorecards: EagleScorecard[]) => {
@@ -249,7 +244,7 @@ export abstract class CycleDetailsVersionedBase extends CycleDetailsBase {
           return this.cycleHttpService.addCycleTournament(eagleResultSet);
         }),
       )
-      .subscribe((status: unknown) => {
+      .subscribe({ next: (status: unknown) => {
         if (status != undefined) {
           this.alertService.success(
             $localize`:@@cycleDetails-tourAdded:Cycle tournamnet successfully added`,
@@ -263,7 +258,9 @@ export abstract class CycleDetailsVersionedBase extends CycleDetailsBase {
         }
 
         this.init();
-      });
+      },
+      // the message is shown by ErrorInterceptor
+      error: () => (this.loadingAddTour = false) });
   }
 
   private processStrokePlaySeries(

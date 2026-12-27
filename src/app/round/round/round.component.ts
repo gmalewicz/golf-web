@@ -125,7 +125,7 @@ export class RoundComponent implements OnInit {
             this.alertService.success($localize`:@@round-deleteCnfSuccess:The scorecard has been successfully deleted`, true);
             this.router.navigate(['/home']).catch(error => console.log(error));
           })
-        ).subscribe();
+        ).subscribe({ error: () => (this.loading = false) });
       }
       this.dialogRef = null;
     });

@@ -66,7 +66,7 @@ export class CoursesComponent implements OnInit {
           this.courses.update(c => ({ ...c, searchRes: courses }));
         }),
         takeUntilDestroyed(this.destroyRef)
-      ).subscribe();
+      ).subscribe({ error: () => this.loading.set(false) });
     }
   }
 
@@ -82,6 +82,6 @@ export class CoursesComponent implements OnInit {
         this.courses.update(c => ({ ...c, searchRes: courses }));
       }),
       takeUntilDestroyed(this.destroyRef)
-    ).subscribe();
+    ).subscribe({ error: () => this.loading.set(false) });
   }
 }

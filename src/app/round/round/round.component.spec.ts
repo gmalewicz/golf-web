@@ -1,6 +1,6 @@
 import { routing } from '@/app.routing';
 import { MimicBackendAppInterceptor } from '@/_helpers/MimicBackendAppInterceptor';
-import { MatDialogMock, MyRouterStub, alertServiceStub, authenticationServiceStub, getTestRound } from '@/_helpers/test.helper';
+import { MatDialogMock, MyRouterStub, alertServiceStub, authenticationServiceStub, getTestRound, rateLimited } from '@/_helpers/test.helper';
 import { AlertService, AuthenticationService } from '@/_services';
 import { HttpService } from '@/_services/http.service';
 import { HTTP_INTERCEPTORS, provideHttpClient, withInterceptorsFromDi, withXhr } from '@angular/common/http';
@@ -55,6 +55,16 @@ describe('RoundComponent', () => {
     fixture.detectChanges();
     component.onDelete();
     expect(component).toBeTruthy();
+  });
+
+  it('should clear loading when deleting the round fails', () => {
+    history.pushState({data: {round: getTestRound()}}, '');
+    fixture.detectChanges();
+    const deleteScoreCard = spyOn(TestBed.inject(HttpService), 'deleteScoreCard')
+      .and.returnValue(rateLimited());
+    component.onDelete();
+    expect(deleteScoreCard).toHaveBeenCalled();
+    expect(component.loading).toBeFalse();
   });
 
   it('should call onEdit', () => {

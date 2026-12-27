@@ -3,7 +3,7 @@ import { HTTP_INTERCEPTORS, provideHttpClient, withInterceptorsFromDi, withXhr }
 import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
 import { AddTournamentComponent } from './add-tournament.component';
 import { MimicBackendTournamentInterceptor } from '../_helpers/MimicBackendTournamentInterceptor';
-import { alertServiceStub, authenticationServiceStub } from '@/_helpers/test.helper';
+import { alertServiceStub, authenticationServiceStub, rateLimited } from '@/_helpers/test.helper';
 import { routing } from '@/app.routing';
 import { PreloadAllModules, provideRouter, withPreloading } from '@angular/router';
 import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
@@ -60,6 +60,18 @@ describe('AddTournamentComponent', () => {
     component.f.bestRounds.setValue('0');
     component.onSubmit();
     expect(component.loading).toBeFalsy();
+  });
+
+  it('should clear loading when adding a tournament fails', () => {
+    standardSetup();
+    const add = spyOn(fixture.debugElement.injector.get(TournamentHttpService), 'addTournament')
+      .and.returnValue(rateLimited());
+    component.f.name.setValue('Test');
+    component.f.startDate.setValue('2023/10/10');
+    component.f.endDate.setValue('2023/10/10');
+    component.onSubmit();
+    expect(add).toHaveBeenCalled();
+    expect(component.loading).toBeFalse();
   });
 
   it('should add tournament with invalid form', () => {

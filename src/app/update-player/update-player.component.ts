@@ -108,7 +108,7 @@ export class UpdatePlayerComponent implements OnInit {
     }
 
     if (whs !== "") {
-      player.whs = this.authenticationService.currentPlayerValue.whs = +whs;
+      player.whs = +whs;
     }
 
     if (this.f.email.value !== "") {
@@ -134,7 +134,7 @@ export class UpdatePlayerComponent implements OnInit {
           this.router.navigate(["/home"]).catch((error) => console.log(error));
         }),
       )
-      .subscribe();
+      .subscribe({ error: () => (this.loading = false) });
   }
 
   onRemove() {
@@ -158,16 +158,23 @@ export class UpdatePlayerComponent implements OnInit {
           return Promise.resolve(false);
         }),
       )
-      .subscribe((status: boolean) => {
-        this.removeEmail = false;
-        this.f.removeEmail.setValue(false);
-        if (status === true) {
-          this.alertService.success(
-            $localize`:@@notifications-DeleteEmailMsg:Email has been deleted.`,
-            true,
-          );
-          this.router.navigate(["/home"]).catch((error) => console.log(error));
-        }
+      .subscribe({
+        next: (status: boolean) => {
+          this.clearRemoveEmail();
+          if (status === true) {
+            this.alertService.success(
+              $localize`:@@notifications-DeleteEmailMsg:Email has been deleted.`,
+              true,
+            );
+            this.router.navigate(["/home"]).catch((error) => console.log(error));
+          }
+        },
+        error: () => this.clearRemoveEmail(),
       });
+  }
+
+  private clearRemoveEmail() {
+    this.removeEmail = false;
+    this.f.removeEmail.setValue(false);
   }
 }

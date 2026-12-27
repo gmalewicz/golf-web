@@ -3,7 +3,7 @@ import { LeaguePlayerComponent } from './league-player.component';
 import { LeagueHttpService } from '../_services/leagueHttp.service';
 import { HTTP_INTERCEPTORS, provideHttpClient, withInterceptorsFromDi, withXhr } from '@angular/common/http';
 import { AuthenticationService } from '@/_services/authentication.service';
-import { MatDialogMock, authenticationServiceStub } from '@/_helpers/test.helper';
+import { MatDialogMock, authenticationServiceStub, rateLimited } from '@/_helpers/test.helper';
 import { HttpService } from '@/_services/http.service';
 import { MatDialog, MatDialogModule } from '@angular/material/dialog';
 import { MimicBackendAppInterceptor } from '@/_helpers/MimicBackendAppInterceptor';
@@ -71,6 +71,19 @@ describe('LeaguePlayerComponent', () => {
 
     component.deletePlayer({id: 1, playerId: 1, nick: 'Test 1', league: {id: 1, name: 'test league', status: true, player: {id: 1}}}, 1);
     expect(component.navigationService.players()).toHaveSize(2);
+  });
+
+  it('should clear the progress and keep the player when the deletion fails', () => {
+    const player = {id: 1, playerId: 1, nick: 'Test 1', league: {id: 1, name: 'test league', status: true, player: {id: 1}}};
+    component.navigationService.players.set([player]);
+    component.navigationService.matches.set([]);
+    dialog.setRetVal(true);
+    const deleteLeaguePlayer = spyOn(TestBed.inject(LeagueHttpService), 'deleteLeaguePlayer').and.returnValue(rateLimited());
+
+    component.deletePlayer(player, 0);
+    expect(deleteLeaguePlayer).toHaveBeenCalled();
+    expect(component.deletePlayerInProgress()).toBeFalse();
+    expect(component.navigationService.players()).toHaveSize(1);
   });
 
   it('should delete player', () => {

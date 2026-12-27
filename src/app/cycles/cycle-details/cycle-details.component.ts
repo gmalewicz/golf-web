@@ -101,10 +101,10 @@ export class CycleDetailsComponent extends CycleDetailsBase implements OnInit {
                 this.alertService.success($localize`:@@cycleDetails-tourAdded:Cycle tournamnet successfully added`, false);
                 this.ngOnInit();
               })
-            ).subscribe();
+            ).subscribe({ error: () => (this.loadingAddTour = false) });
           })
         )
-        .subscribe();
+        .subscribe({ error: () => (this.loadingAddTour = false) });
       }
     });
 

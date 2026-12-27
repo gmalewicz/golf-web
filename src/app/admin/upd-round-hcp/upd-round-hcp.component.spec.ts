@@ -1,6 +1,6 @@
 import { routing } from '@/app.routing';
 import { MimicBackendAppInterceptor } from '@/_helpers/MimicBackendAppInterceptor';
-import { authenticationServiceStub } from '@/_helpers/test.helper';
+import { authenticationServiceStub, rateLimited } from '@/_helpers/test.helper';
 import { AuthenticationService } from '@/_services/authentication.service';
 import { HttpService } from '@/_services/http.service';
 import { HTTP_INTERCEPTORS, provideHttpClient, withInterceptorsFromDi, withXhr } from '@angular/common/http';
@@ -50,6 +50,16 @@ describe('UpdRoundHcpComponent', () => {
     tick();
     expect(component.fupdRoundHcp.playerId.hasError).toBeTruthy();
   }));
+
+  it('should clear loading when the update fails', () => {
+    const updatePlayerRoundWHS = spyOn(TestBed.inject(HttpService), 'updatePlayerRoundWHS').and.returnValue(rateLimited());
+    component.fupdRoundHcp.playerId.setValue('111');
+    component.fupdRoundHcp.roundId.setValue('1');
+    component.fupdRoundHcp.whs.setValue('11.1');
+    component.onSubmitUpdRoundHcp();
+    expect(updatePlayerRoundWHS).toHaveBeenCalled();
+    expect(component.updRoundHcpLoading).toBeFalse();
+  });
 
   it('should try to update player round whs', fakeAsync(() => {
 

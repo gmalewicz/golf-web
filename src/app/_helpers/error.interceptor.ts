@@ -4,6 +4,7 @@ import { Observable, throwError } from 'rxjs';
 import { catchError } from 'rxjs/operators';
 import { AlertService, AuthenticationService } from '@/_services';
 import { Router } from '@angular/router';
+import { formatWaitingTime, isRateLimited, retryAfterSeconds } from './rate-limit';
 
 @Injectable()
 export class ErrorInterceptor implements HttpInterceptor {
@@ -31,6 +32,13 @@ export class ErrorInterceptor implements HttpInterceptor {
 
       // 401 + token_expired is handled by SessionRecoveryInterceptor — skip here
       if (err.status === 401 && wwwAuth.includes('token_expired')) {
+        return throwError(() => err);
+      }
+
+      // stay on the page and pass on the original error, SessionRecoveryInterceptor and the components have to recognize it
+      if (isRateLimited(err)) {
+        const waitingTime = formatWaitingTime(retryAfterSeconds(err) ?? 60);
+        this.alertService.error($localize`:@@errorInterceptor-tooManyRequests:Too many requests. Try again in ${waitingTime}:waitingTime:.`, false);
         return throwError(() => err);
       }
 

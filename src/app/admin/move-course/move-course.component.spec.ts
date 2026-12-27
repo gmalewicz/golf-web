@@ -1,6 +1,6 @@
 import { routing } from '@/app.routing';
 import { MimicBackendAppInterceptor } from '@/_helpers/MimicBackendAppInterceptor';
-import { authenticationServiceStub } from '@/_helpers/test.helper';
+import { authenticationServiceStub, rateLimited } from '@/_helpers/test.helper';
 import { AuthenticationService } from '@/_services/authentication.service';
 import { HttpService } from '@/_services/http.service';
 import { HTTP_INTERCEPTORS, provideHttpClient, withInterceptorsFromDi, withXhr } from '@angular/common/http';
@@ -48,6 +48,14 @@ describe('MoveCourseComponent', () => {
     tick();
     expect(component.fMove.courseId.value).toMatch('1');
   }));
+
+  it('should clear loading when moving the course fails', () => {
+    const purgeCourse = spyOn(TestBed.inject(HttpService), 'purgeCourse').and.returnValue(rateLimited());
+    component.fMove.courseId.setValue('1');
+    component.onSubmitMoveCourse();
+    expect(purgeCourse).toHaveBeenCalled();
+    expect(component.moveLoading).toBeFalse();
+  });
 
   it('should failed as course id is not provided', fakeAsync(() => {
 

@@ -229,7 +229,7 @@ export class AddCourseComponent implements OnInit {
         this.alertService.success($localize`:@@addCourse-addedSuccess:The course ${this.f.courseName.value} successfully added`, true);
         this.router.navigate(['/home']).catch(error => console.log(error));
       })
-    ).subscribe();
+    ).subscribe({ error: () => this.loading.set(false) });
   }
 
   clear() {

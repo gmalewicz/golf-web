@@ -5,10 +5,15 @@ import { Round } from '@/_models/round';
 import { Tee, teeTypes } from '@/_models/tee';
 import { AlertService } from '@/_services/alert.service';
 import { AuthenticationService } from '@/_services/authentication.service';
-import { HttpResponse } from '@angular/common/http';
-import { Observable, of } from 'rxjs';
+import { HttpErrorResponse, HttpResponse } from '@angular/common/http';
+import { Observable, of, throwError } from 'rxjs';
 import { IFrame, IRxStompPublishParams } from '@stomp/rx-stomp';
 import { Format } from '@/_models/format';
+
+// the error passed on by ErrorInterceptor when the user stays on the page
+export function rateLimited(): Observable<never> {
+  return throwError(() => new HttpErrorResponse({ status: 429 }));
+}
 
 export function getTestRound(): Round {
 

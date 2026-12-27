@@ -126,7 +126,7 @@ export class CourseComponent implements OnInit {
           this.courseNavigationService.tees.set(tees);
           this.loadingTees.set(false);
         })
-      ).subscribe();
+      ).subscribe({ error: () => this.loadingTees.set(false) });
     }
 
     this.showTeesLbl.set(this.displayTees()
@@ -143,7 +143,7 @@ export class CourseComponent implements OnInit {
         this.alertService.success($localize`:@@course-DelMsg:The course has been successfully deleted`, true);
         this.router.navigate(['/home']).catch(error => console.log(error));
       })
-    ).subscribe();
+    ).subscribe({ error: () => this.loadingDelete.set(false) });
   }
 
   clone() {

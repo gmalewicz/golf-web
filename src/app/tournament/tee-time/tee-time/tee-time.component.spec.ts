@@ -1,4 +1,4 @@
-import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { ComponentFixture, TestBed, fakeAsync, tick } from '@angular/core/testing';
 
 import { TeeTimeComponent } from './tee-time.component';
 import { CommonModule } from '@angular/common';
@@ -8,11 +8,13 @@ import { ParametersComponent } from '../parameters/parameters.component';
 import { PreviewComponent } from '../preview/preview.component';
 import { HTTP_INTERCEPTORS, provideHttpClient, withInterceptorsFromDi, withXhr } from '@angular/common/http';
 import { AuthenticationService } from '@/_services/authentication.service';
-import { MatDialogMock, authenticationServiceStub } from '@/_helpers/test.helper';
+import { MatDialogMock, authenticationServiceStub, rateLimited } from '@/_helpers/test.helper';
 import { TournamentNavigationService } from '@/tournament/_services/tournamentNavigation.service';
 import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
 import { MimicBackendTournamentInterceptor } from '@/tournament/_helpers/MimicBackendTournamentInterceptor';
 import { MatDialog } from '@angular/material/dialog';
+import { TournamentHttpService } from '@/tournament/_services/tournamentHttp.service';
+import { of } from 'rxjs';
 
 describe('TeeTimeComponent', () => {
   let component: TeeTimeComponent;
@@ -69,20 +71,20 @@ describe('TeeTimeComponent', () => {
     expect(component).toBeTruthy();
   });
 
-  it('should save tee times', () => {
+  it('should save tee times once after the confirmation', () => {
     standardSetup();
-    component.saveTeeTimes();
     dialog.setRetVal(true);
-    fixture.detectChanges();
-    expect(component).toBeTruthy();
+    const saveTeeTimes = spyOn(TestBed.inject(TournamentHttpService), 'saveTeeTimes').and.returnValue(of(undefined));
+    component.saveTeeTimes();
+    expect(saveTeeTimes).toHaveBeenCalledOnceWith(1, jasmine.objectContaining({ teeTimes: tournamentNavigationService.teeTimes() }));
   });
 
-  it('should save tee times but user cancel it', () => {
+  it('should not save tee times when the user cancels it', () => {
     standardSetup();
     dialog.setRetVal(false);
+    const saveTeeTimes = spyOn(TestBed.inject(TournamentHttpService), 'saveTeeTimes').and.returnValue(of(undefined));
     component.saveTeeTimes();
-    fixture.detectChanges();
-    expect(component).toBeTruthy();
+    expect(saveTeeTimes).not.toHaveBeenCalled();
   });
 
   it('should publish tee times', () => {
@@ -100,6 +102,24 @@ describe('TeeTimeComponent', () => {
     component.publishTeeTimes();
     expect(component).toBeTruthy();
   });
+
+  it('should clear the progress when saving, publishing or deleting fails', fakeAsync(() => {
+    standardSetup();
+    dialog.setRetVal(true);
+    const tournamentHttpService = TestBed.inject(TournamentHttpService);
+    const saveTeeTimes = spyOn(tournamentHttpService, 'saveTeeTimes').and.returnValue(rateLimited());
+    const deleteTeeTimes = spyOn(tournamentHttpService, 'deleteTeeTimes').and.returnValue(rateLimited());
+
+    component.saveTeeTimes();
+    component.publishTeeTimes();
+    component.deleteTeeTimes();
+    expect([component.saveInProgress(), component.publishInProgress(), component.deleteInProgress()]).toEqual([true, true, true]);
+    tick();
+
+    expect(saveTeeTimes).toHaveBeenCalledTimes(2);
+    expect(deleteTeeTimes).toHaveBeenCalled();
+    expect([component.saveInProgress(), component.publishInProgress(), component.deleteInProgress()]).toEqual([false, false, false]);
+  }));
 
   it('should delete tee times', () => {
     standardSetup();

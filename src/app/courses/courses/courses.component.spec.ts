@@ -1,6 +1,6 @@
 import { ListCoursesComponent } from './../list-courses/list-courses.component';
 import { routing } from '@/app.routing';
-import { authenticationServiceStub } from '@/_helpers/test.helper';
+import { authenticationServiceStub, rateLimited } from '@/_helpers/test.helper';
 import { AuthenticationService } from '@/_services/authentication.service';
 import { HttpService } from '@/_services/http.service';
 import { HTTP_INTERCEPTORS, provideHttpClient, withInterceptorsFromDi, withXhr } from '@angular/common/http';
@@ -54,6 +54,21 @@ describe('CoursesComponent', () => {
     fixture.detectChanges();
     expect(component.selectedTab()).toBe(1);
   }));
+
+  it('should clear loading when a search fails', () => {
+    const httpService = TestBed.inject(HttpService);
+    const getSortedCourses = spyOn(httpService, 'getSortedCourses').and.returnValue(rateLimited());
+    const searchForCourse = spyOn(httpService, 'searchForCourse').and.returnValue(rateLimited());
+
+    component.onTabClick(1);
+    expect(getSortedCourses).toHaveBeenCalled();
+    expect(component.loading()).toBeFalse();
+
+    component.controls.courseName.setValue('lis');
+    component.onKey();
+    expect(searchForCourse).toHaveBeenCalled();
+    expect(component.loading()).toBeFalse();
+  });
 
   it('should key up with less than 2 letters', fakeAsync(() => {
 

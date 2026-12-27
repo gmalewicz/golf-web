@@ -8,7 +8,7 @@ import { AuthenticationService, AlertService } from '@/_services';
 import { FormGroup, Validators, FormBuilder, ReactiveFormsModule } from '@angular/forms';
 import { MatDialogRef, MatDialog } from '@angular/material/dialog';
 import { ConfirmationDialogComponent } from '@/confirmation-dialog/confirmation-dialog.component';
-import { combineLatest } from 'rxjs';
+import { combineLatest, of } from 'rxjs';
 import { switchMap, tap } from 'rxjs/operators';
 import { getDateAndTime } from '@/_helpers/common';
 import { BaseChartDirective } from 'ng2-charts';
@@ -57,6 +57,8 @@ export class AddScorecardComponent implements OnInit {
   // ── non-reactive internal state ────────────────────────────────────────────
   dialogRef: MatDialogRef<ConfirmationDialogComponent> | null = null;
   tournamentEdit: TournamentEditContext | null = null;
+  // a repeated save must not delete the round again, the tournament result may no longer exist
+  private tournamentRoundDeleted = false;
   submitted = false;
   tee!: Tee;
   first9Par!: number;
@@ -304,7 +306,8 @@ export class AddScorecardComponent implements OnInit {
     if (round == null) {
 
       const newRound: Round = {
-        course: this.course()!,
+        // a copy, the tees and holes are still needed when the save fails
+        course: { ...this.course()! },
         roundDate: this.f.date.value + ' ' + this.f.teeTime.value,
         // prepare player with only required data
         player: [{ id: this.authenticationService.currentPlayerValue.id, whs: this.authenticationService.currentPlayerValue.whs }],
@@ -322,7 +325,7 @@ export class AddScorecardComponent implements OnInit {
           $localize`:@@addScorecard-successConf:The round at ${this.f.date.value} ${this.f.teeTime.value} successfully added`,
           true);
         this.router.navigate(['/home']).catch(error => console.log(error));
-      })).subscribe();
+      })).subscribe({ error: () => this.loading.set(false) });
     } else {
       round.roundDate = this.f.date.value + ' ' + this.f.teeTime.value;
       round.teeId = this.f.teeDropDown.value;
@@ -330,7 +333,9 @@ export class AddScorecardComponent implements OnInit {
       if (this.tournamentEdit) {
         const ctx = this.tournamentEdit;
         this.httpService.updateRound(round).pipe(
-          switchMap(() => this.tournamentHttpService.deleteRound(ctx.tournamentResultId, round.id!)),
+          switchMap(() => this.tournamentRoundDeleted ? of(undefined) :
+            this.tournamentHttpService.deleteRound(ctx.tournamentResultId, round.id!)),
+          tap(() => (this.tournamentRoundDeleted = true)),
           switchMap(() => this.tournamentHttpService.addRoundToTournament(round, ctx.tournamentId, ctx.playerId)),
           tap(() => {
             this.display.set(false);
@@ -339,7 +344,7 @@ export class AddScorecardComponent implements OnInit {
               true);
             this.router.navigate(['/tournaments/tournamentResults']).catch(error => console.log(error));
           })
-        ).subscribe();
+        ).subscribe({ error: () => this.loading.set(false) });
       } else {
         this.httpService.updateRound(round).pipe(tap(() => {
           this.display.set(false);
@@ -347,7 +352,7 @@ export class AddScorecardComponent implements OnInit {
             $localize`:@@addScorecard-addConf:The round at ${this.f.date.value} ${this.f.teeTime.value} successfully updated`,
             true);
           this.router.navigate(['/home']).catch(error => console.log(error));
-        })).subscribe();
+        })).subscribe({ error: () => this.loading.set(false) });
       }
     }
   }

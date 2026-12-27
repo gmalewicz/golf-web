@@ -2,7 +2,7 @@ import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
 import { LeagueComponent } from './league.component';
 import { LeagueHttpService } from '../_services/leagueHttp.service';
 import { HTTP_INTERCEPTORS, provideHttpClient, withInterceptorsFromDi, withXhr } from '@angular/common/http';
-import { MatDialogMock, MyRouterStub, alertServiceStub } from '@/_helpers/test.helper';
+import { MatDialogMock, MyRouterStub, alertServiceStub, rateLimited } from '@/_helpers/test.helper';
 import { MatDialog, MatDialogModule } from '@angular/material/dialog';
 import { MimicBackendMpLeaguesInterceptor } from '../_helpers/MimicBackendMpLeaguesInterceptor';
 import { HttpService } from '@/_services/http.service';
@@ -73,6 +73,23 @@ describe('LeagueComponent', () => {
     fixture.detectChanges();
     component.closeLeague();
     expect(component.navigationService.league().status).toBeTruthy();
+  });
+
+  it('should clear loading when deleting or closing a league fails', () => {
+    spyOnProperty(component.authenticationService , 'playerRole').and.returnValue('PLAYER');
+    currentPlayerValueSpy.and.returnValue({nick: 'test', id: 1});
+    fixture.detectChanges();
+    const leagueHttpService = fixture.debugElement.injector.get(LeagueHttpService);
+    const deleteLeague = spyOn(leagueHttpService, 'deleteLeague').and.returnValue(rateLimited());
+    const closeLeague = spyOn(leagueHttpService, 'closeLeague').and.returnValue(rateLimited());
+
+    component.deleteLeague();
+    component.closeLeague();
+
+    expect(deleteLeague).toHaveBeenCalled();
+    expect(closeLeague).toHaveBeenCalled();
+    expect(component.isLoadingDelete()).toBeFalse();
+    expect(component.isLoadingClose()).toBeFalse();
   });
 
   it('should update nicks', () => {

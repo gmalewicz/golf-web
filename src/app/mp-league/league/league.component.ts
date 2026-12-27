@@ -101,7 +101,7 @@ export class LeagueComponent  implements OnInit {
             this.navigationService.league.set(undefined);
             this.router.navigate(['mpLeagues']).catch(error => console.log(error));
           })
-        ).subscribe();
+        ).subscribe({ error: () => this.loadingDelete.set(false) });
       }
     });
 
@@ -124,7 +124,7 @@ export class LeagueComponent  implements OnInit {
             this.loadingClose.set(false);
             this.router.navigate(['mpLeagues']).catch(error => console.log(error));
           })
-        ).subscribe();
+        ).subscribe({ error: () => this.loadingClose.set(false) });
       }
     });
   }
@@ -155,11 +155,14 @@ export class LeagueComponent  implements OnInit {
         }
         return Promise.resolve(false);
       })
-    ).subscribe((status: boolean) => {
-      if (status === true) {
-        this.loadingNotify.set(false);
-        this.alertService.success($localize`:@@notifications-PublishMsg:Notifications has been sent.`, false);
-      }
+    ).subscribe({
+      next: (status: boolean) => {
+        if (status === true) {
+          this.loadingNotify.set(false);
+          this.alertService.success($localize`:@@notifications-PublishMsg:Notifications has been sent.`, false);
+        }
+      },
+      error: () => this.loadingNotify.set(false)
     });
   }
 
