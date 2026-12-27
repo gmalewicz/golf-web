@@ -288,7 +288,7 @@ export class OnlineRoundBaseComponent implements OnDestroy, OnInit {
                 .catch((error) => console.log(error));
             }),
           )
-          .subscribe();
+          .subscribe({ error: () => this.loadingFinSgn.set(false) });
       }
       // do nothing if not
       this.dialogRef = null;
@@ -320,7 +320,7 @@ export class OnlineRoundBaseComponent implements OnDestroy, OnInit {
                 .catch((error) => console.log(error));
             }),
           )
-          .subscribe();
+          .subscribe({ error: () => this.loadingDelSgn.set(false) });
       }
       // do nothing if not
       this.dialogRef = null;

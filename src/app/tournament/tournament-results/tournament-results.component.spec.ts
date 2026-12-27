@@ -1,5 +1,5 @@
 import { routing } from '@/app.routing';
-import { alertServiceStub, authenticationServiceStub, MatDialogMock, MyRouterStub } from '@/_helpers/test.helper';
+import { alertServiceStub, authenticationServiceStub, MatDialogMock, MyRouterStub, rateLimited } from '@/_helpers/test.helper';
 import { AlertService, AuthenticationService, HttpService } from '@/_services';
 import { HTTP_INTERCEPTORS, provideHttpClient, withInterceptorsFromDi, withXhr } from '@angular/common/http';
 import { ComponentFixture, fakeAsync, TestBed, waitForAsync } from '@angular/core/testing';
@@ -142,6 +142,21 @@ describe('TournamentResultsComponent', () => {
     component.deleteTournament();
     expect(component.loadingDelete).toBeTruthy();
   }));
+
+  it('should clear loading when closing or deleting the tournament fails', () => {
+    standardSetup();
+    const tournamentHttpService = TestBed.inject(TournamentHttpService);
+    const closeTournament = spyOn(tournamentHttpService, 'closeTournament').and.returnValue(rateLimited());
+    const deleteTournament = spyOn(tournamentHttpService, 'deleteTournament').and.returnValue(rateLimited());
+
+    component.closeTournament();
+    component.deleteTournament();
+
+    expect(closeTournament).toHaveBeenCalled();
+    expect(deleteTournament).toHaveBeenCalled();
+    expect(component.loadingClose).toBeFalse();
+    expect(component.loadingDelete).toBeFalse();
+  });
 
   it('should press cancel',  fakeAsync(() => {
     standardSetup();

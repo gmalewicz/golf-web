@@ -8,7 +8,7 @@ import { ReactiveFormsModule } from '@angular/forms';
 import { By } from '@angular/platform-browser';
 import { AddCourseComponent } from './add-course.component';
 import { PreloadAllModules, Router, provideRouter, withPreloading } from '@angular/router';
-import { alertServiceStub, authenticationServiceStub, getTestCourse, MyRouterStub } from '@/_helpers/test.helper';
+import { alertServiceStub, authenticationServiceStub, getTestCourse, MyRouterStub, rateLimited } from '@/_helpers/test.helper';
 import { MatSelectModule } from '@angular/material/select';
 import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
 import { MatInputModule } from '@angular/material/input';
@@ -184,6 +184,21 @@ describe('AddCourseComponent', () => {
     expect(courseNavigationService.tees()).toHaveSize(1);
 
   }));
+
+  it('should clear loading when adding a course fails', () => {
+    standardSetup();
+    const addCourse = spyOn(TestBed.inject(HttpService), 'addCourse').and.returnValue(rateLimited());
+    component.f.courseName.setValue('test');
+    component.f.coursePar.setValue(72);
+    component.f.nbrHolesDropDown.setValue(18);
+    component.pars.fill(3);
+    component.si.fill(5);
+    courseNavigationService.tees.set([{cr: 61.1, sr: 132, tee: 'yellow', teeType: teeTypes.TEE_TYPE_18, sex: false}]);
+
+    component.onSubmit();
+    expect(addCourse).toHaveBeenCalled();
+    expect(component.loading()).toBeFalse();
+  });
 
   it('should process clone course', fakeAsync(() => {
     courseNavigationService.cloneCourse.set(getTestCourse());

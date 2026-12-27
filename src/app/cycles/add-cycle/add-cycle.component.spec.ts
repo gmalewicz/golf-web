@@ -1,4 +1,5 @@
 import { routing } from '@/app.routing';
+import { rateLimited } from '@/_helpers/test.helper';
 import { HttpService } from '@/_services';
 import { HTTP_INTERCEPTORS, provideHttpClient, withInterceptorsFromDi, withXhr } from '@angular/common/http';
 import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
@@ -56,6 +57,20 @@ describe('AddCycleComponent', () => {
 
     expect(component.loading).toBeFalsy();
 
+  });
+
+  it('should clear loading when adding a cycle fails', () => {
+    localStorage.setItem('currentPlayer', JSON.stringify([{ nick: 'test' }]));
+    fixture = TestBed.createComponent(AddCycleComponent);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
+    const addCycle = spyOn(fixture.debugElement.injector.get(CycleHttpService), 'addCycle').and.returnValue(rateLimited());
+    component.f.name.setValue('test cycle');
+    component.f.bestRounds.setValue(0);
+
+    component.onSubmit();
+    expect(addCycle).toHaveBeenCalled();
+    expect(component.loading).toBeFalse();
   });
 
   it('should test addCycle with invalid form', () => {

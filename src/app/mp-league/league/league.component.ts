@@ -101,7 +101,7 @@ export class LeagueComponent  implements OnInit {
             this.navigationService.league.set(undefined);
             this.router.navigate(['mpLeagues']).catch(error => console.log(error));
           })
-        ).subscribe();
+        ).subscribe({ error: () => this.loadingDelete.set(false) });
       }
     });
 
@@ -124,7 +124,7 @@ export class LeagueComponent  implements OnInit {
             this.loadingClose.set(false);
             this.router.navigate(['mpLeagues']).catch(error => console.log(error));
           })
-        ).subscribe();
+        ).subscribe({ error: () => this.loadingClose.set(false) });
       }
     });
   }

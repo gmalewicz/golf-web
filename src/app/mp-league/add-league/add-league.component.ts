@@ -75,7 +75,7 @@ export class AddLeagueComponent implements OnInit {
         this.loading.set(false);
         this.router.navigate(['/mpLeagues']).catch(error => console.log(error));
       })
-    ).subscribe();
+    ).subscribe({ error: () => this.loading.set(false) });
   }
 
   isLoading() {

@@ -1,10 +1,10 @@
-import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { ComponentFixture, TestBed, fakeAsync, tick } from '@angular/core/testing';
 
 import { NotificationComponent } from './notification.component';
 import { TournamentHttpService } from '../_services/tournamentHttp.service';
 import { HTTP_INTERCEPTORS, provideHttpClient, withInterceptorsFromDi, withXhr } from '@angular/common/http';
 import { AlertService, AuthenticationService, HttpService } from '@/_services';
-import { MatDialogMock, MyRouterStub, alertServiceStub, authenticationServiceStub } from '@/_helpers/test.helper';
+import { MatDialogMock, MyRouterStub, alertServiceStub, authenticationServiceStub, rateLimited } from '@/_helpers/test.helper';
 import { MimicBackendTournamentInterceptor } from '../_helpers/MimicBackendTournamentInterceptor';
 import { MatDialog } from '@angular/material/dialog';
 import { Router } from '@angular/router';
@@ -44,6 +44,14 @@ describe('NotificationComponent', () => {
     component.onSubscribe();
     expect(component).toBeTruthy();
   });
+
+  it('should clear loading when unsubscribing fails', fakeAsync(() => {
+    spyOn(TestBed.inject(TournamentHttpService), 'unsubscribe').and.returnValue(rateLimited());
+    component.onUnsubscribe();
+    expect(component.loadingUnsubscribe()).toBeTrue();
+    tick();
+    expect(component.loadingUnsubscribe()).toBeFalse();
+  }));
 
   it('should create execute onUnsubscribe', () => {
     component.onUnsubscribe();

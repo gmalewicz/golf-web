@@ -66,7 +66,11 @@ export class NotificationComponent implements OnInit {
         mergeMap((result: boolean) => {
           if (result) {
             this.loadingUnsubscribe.set(true);
-            return firstValueFrom(this.leagueHttpService.unsubscribe(this.navigationService.league().id).pipe(map(() => true)));
+            return firstValueFrom(this.leagueHttpService.unsubscribe(this.navigationService.league().id).pipe(map(() => true)))
+              .catch(() => {
+                this.loadingUnsubscribe.set(false);
+                return false;
+              });
           }
           return Promise.resolve(false);
         })

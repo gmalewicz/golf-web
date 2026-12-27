@@ -119,7 +119,7 @@ export class LeaguePlayerComponent extends CreateOrSearchDialogBase implements O
               this.players = this.navigationService.players();
               this.deletePlayerInProgress.set(false);
             })
-        ).subscribe();
+        ).subscribe({ error: () => this.deletePlayerInProgress.set(false) });
       }
     })
   }

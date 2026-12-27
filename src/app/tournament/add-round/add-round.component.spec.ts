@@ -1,4 +1,5 @@
 import { routing } from '@/app.routing';
+import { rateLimited } from '@/_helpers/test.helper';
 import { MimicBackendAppInterceptor } from '@/_helpers/MimicBackendAppInterceptor';
 import { HttpService } from '@/_services/http.service';
 import { HTTP_INTERCEPTORS, provideHttpClient, withInterceptorsFromDi, withXhr } from '@angular/common/http';
@@ -136,6 +137,35 @@ describe('AddRoundComponent', () => {
     component.f.teeDropDown.setValue('test');
     component.addRound();
     expect(component.tournamentRounds).toHaveSize(1);
+  });
+
+  it('should keep the scores and allow to add the round again when adding it fails', () => {
+    component = fixture.componentInstance;
+    fixture.detectChanges();
+    const addRound = spyOn(fixture.debugElement.injector.get(TournamentHttpService), 'addRoundonBehalf').and.returnValue(rateLimited());
+    component.score.fill('1');
+    component.player = {id: 1, sex: true};
+    component.tee = 1;
+    component.f.nickDropDown.setValue('nick');
+    component.f.teeDropDown.setValue('test');
+
+    component.addRound();
+    expect(component.submitted).toBeFalse();
+    expect(component.score).toEqual(new Array(18).fill('1'));
+
+    addRound.and.callThrough();
+    component.addRound();
+    expect(component.tournamentRounds).toHaveSize(1);
+  });
+
+  it('should clear the search progress when getting the player fails', () => {
+    component = fixture.componentInstance;
+    fixture.detectChanges();
+    const getPlayerForNick = spyOn(TestBed.inject(HttpService), 'getPlayerForNick').and.returnValue(rateLimited());
+    component.f.nickDropDown.setValue('Other2');
+    component.nickChange();
+    expect(getPlayerForNick).toHaveBeenCalled();
+    expect(component.searchInProgress).toBeFalse();
   });
 
   it('should change nick and player found', () => {

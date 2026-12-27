@@ -1,6 +1,6 @@
 import { routing } from '@/app.routing';
 import { MimicBackendAppInterceptor } from '@/_helpers/MimicBackendAppInterceptor';
-import { alertServiceStub, authenticationServiceStub, getTestCourse, MyRouterStub } from '@/_helpers/test.helper';
+import { alertServiceStub, authenticationServiceStub, getTestCourse, MyRouterStub, rateLimited } from '@/_helpers/test.helper';
 import { AlertService, AuthenticationService, HttpService } from '@/_services';
 import { HTTP_INTERCEPTORS, provideHttpClient, withInterceptorsFromDi, withXhr } from '@angular/common/http';
 import { ComponentFixture, fakeAsync, TestBed, tick, waitForAsync } from '@angular/core/testing';
@@ -90,6 +90,21 @@ describe('CourseComponent', () => {
     component.deleteCourse();
     expect(component).toBeTruthy();
   }));
+
+  it('should clear loading when deleting the course or getting the tees fails', () => {
+    standardSetup();
+    const httpService = TestBed.inject(HttpService);
+    const deleteCourse = spyOn(httpService, 'deleteCourse').and.returnValue(rateLimited());
+    const getTees = spyOn(httpService, 'getTees').and.returnValue(rateLimited());
+
+    component.deleteCourse();
+    component.onShowTees();
+
+    expect(deleteCourse).toHaveBeenCalled();
+    expect(getTees).toHaveBeenCalled();
+    expect(component.loadingDelete()).toBeFalse();
+    expect(component.loadingTees()).toBeFalse();
+  });
 
   it('should clone course', fakeAsync(() => {
     standardSetup();

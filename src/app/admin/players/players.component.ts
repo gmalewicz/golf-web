@@ -74,7 +74,7 @@ export class PlayersComponent implements OnInit {
             this.playerRound = this.playerRound.filter(pr => pr.id !== id);
             this.playerRoundCntEmt.emit(this.playerRound);
           })
-        ).subscribe();
+        ).subscribe({ error: () => (this.loading = false) });
       }
     });
   }

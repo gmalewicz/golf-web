@@ -1,5 +1,5 @@
 import { MimicBackendAppInterceptor } from '@/_helpers/MimicBackendAppInterceptor';
-import { authenticationServiceStub, MatDialogMock, getTestRound } from '@/_helpers/test.helper';
+import { authenticationServiceStub, MatDialogMock, getTestRound, rateLimited } from '@/_helpers/test.helper';
 import { HttpService, AuthenticationService, AlertService } from '@/_services';
 import { HTTP_INTERCEPTORS, provideHttpClient, withInterceptorsFromDi, withXhr } from '@angular/common/http';
 import { ComponentFixture, fakeAsync, TestBed } from '@angular/core/testing';
@@ -213,6 +213,54 @@ describe('AddScorecardComponent', () => {
     expect(component.display()).toBeFalse();
 
   }));
+
+  describe('when the save fails', () => {
+
+    beforeEach(() => {
+      component.f.teeDropDown.setValue(4);
+      component.f.date.setValue('2020/10/10');
+      component.f.teeTime.setValue('10:00');
+    });
+
+    it('should allow to save a new round again with another tee', () => {
+      component.course()!.tees!.push({id: 5, tee: 'front 9', cr: 33.0, sr: 120, teeType: 1});
+      const addRound = spyOn(TestBed.inject(HttpService), 'addRound').and.returnValues(rateLimited(), of(undefined));
+
+      component.save();
+      expect(component.loading()).toBeFalse();
+
+      component.f.teeDropDown.setValue(5);
+      component.teeChange(false);
+      component.save();
+      expect(addRound.calls.mostRecent().args[0].course.tees!.map(t => t.id)).toEqual([5]);
+      expect(component.display()).toBeFalse();
+    });
+
+    it('should clear loading for an updated round', () => {
+      component.round.set(getTestRound());
+      spyOn(TestBed.inject(HttpService), 'updateRound').and.returnValue(rateLimited());
+
+      component.save();
+      expect(component.loading()).toBeFalse();
+    });
+
+    it('should not delete the tournament round again when only adding it failed', () => {
+      const tournamentHttpService = TestBed.inject(TournamentHttpService);
+      const deleteRound = spyOn(tournamentHttpService, 'deleteRound').and.returnValue(of(undefined));
+      const addRound = spyOn(tournamentHttpService, 'addRoundToTournament').and.returnValues(rateLimited(), of(undefined));
+      spyOn(TestBed.inject(HttpService), 'updateRound').and.returnValue(of(undefined));
+      component.round.set(getTestRound());
+      component.tournamentEdit = { tournamentResultId: 5, tournamentId: 2, playerId: 3, playerSex: false };
+
+      component.save();
+      expect(component.loading()).toBeFalse();
+
+      component.save();
+      expect(deleteRound).toHaveBeenCalledTimes(1);
+      expect(addRound).toHaveBeenCalledTimes(2);
+      expect(component.display()).toBeFalse();
+    });
+  });
 
   it('should disable holes 10 to 18 when teeType is 1', fakeAsync(() => {
 

@@ -8,7 +8,7 @@ import { MimicBackendMpLeaguesInterceptor } from '../_helpers/MimicBackendMpLeag
 import { LeagueHttpService } from '../_services/leagueHttp.service';
 import { By } from '@angular/platform-browser';
 import { AlertService } from '@/_services/alert.service';
-import { alertServiceStub } from '@/_helpers/test.helper';
+import { alertServiceStub, rateLimited } from '@/_helpers/test.helper';
 import { PreloadAllModules, provideRouter, withPreloading } from '@angular/router';
 
 describe('AddLeagueComponent', () => {
@@ -50,6 +50,16 @@ describe('AddLeagueComponent', () => {
     buttonElement.nativeElement.click();
     expect(component.isLoading()).toBeFalsy();
 
+  });
+
+  it('should clear loading when adding a league fails', () => {
+    currentPlayerValueSpy.and.returnValue({nick: 'test', id: 1});
+    fixture.detectChanges();
+    spyOn(fixture.debugElement.injector.get(LeagueHttpService), 'addLeague')
+      .and.returnValue(rateLimited());
+    component.f.name.setValue('test league');
+    component.onSubmit();
+    expect(component.isLoading()).toBeFalse();
   });
 
   it('should test addLeague with invalid form', () => {

@@ -65,7 +65,7 @@ export class ListCoursesComponent implements OnInit {
           }),
           takeUntilDestroyed(this.destroyRef),
         )
-        .subscribe();
+        .subscribe({ error: () => this.dispProgress.set(false) });
     } else if (this.selectedTab() === 2 && this.courses().all === undefined) {
       this.dispProgress.set(true);
       this.httpService
@@ -77,7 +77,7 @@ export class ListCoursesComponent implements OnInit {
           }),
           takeUntilDestroyed(this.destroyRef),
         )
-        .subscribe();
+        .subscribe({ error: () => this.dispProgress.set(false) });
     }
   }
 
@@ -93,8 +93,6 @@ export class ListCoursesComponent implements OnInit {
   }
 
   onClickFavourite(course: Course) {
-    this.loadingFav.set(true);
-
     // TAB ≠ 0 → Add to favourites
     if (this.selectedTab() !== 0) {
       if (this.isInFavourites(course)) {
@@ -102,10 +100,10 @@ export class ListCoursesComponent implements OnInit {
           $localize`:@@listCourses-alreadyAddedFavourites:${course.name} already added to favourites.`,
           false,
         );
-        this.loadingFav.set(false);
         return;
       }
 
+      this.loadingFav.set(true);
       this.httpService
         .addToFavouriteCourses(
           course,
@@ -122,12 +120,13 @@ export class ListCoursesComponent implements OnInit {
           }),
           takeUntilDestroyed(this.destroyRef),
         )
-        .subscribe();
+        .subscribe({ error: () => this.loadingFav.set(false) });
 
       return;
     }
 
     // TAB = 0 → Remove from favourites
+    this.loadingFav.set(true);
     this.httpService
       .deleteFromFavourites(
         course,
@@ -147,6 +146,6 @@ export class ListCoursesComponent implements OnInit {
         }),
         takeUntilDestroyed(this.destroyRef),
       )
-      .subscribe();
+      .subscribe({ error: () => this.loadingFav.set(false) });
   }
 }

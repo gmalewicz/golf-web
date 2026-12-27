@@ -53,7 +53,7 @@ export class UpdPlayerRndComponent implements OnInit {
           this.updPlrRndLoading = false;
           this.router.navigate(['/home']).catch(error => console.log(error));
         })
-    ).subscribe();
+    ).subscribe({ error: () => (this.updPlrRndLoading = false) });
 
   }
 }

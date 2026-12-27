@@ -1,9 +1,9 @@
-import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { ComponentFixture, TestBed, fakeAsync, tick } from '@angular/core/testing';
 
 import { NotificationComponent } from './notification.component';
 import { HTTP_INTERCEPTORS, provideHttpClient, withInterceptorsFromDi, withXhr } from '@angular/common/http';
 import { AlertService, AuthenticationService, HttpService } from '@/_services';
-import { MatDialogMock, MyRouterStub, alertServiceStub, authenticationServiceStub } from '@/_helpers/test.helper';
+import { MatDialogMock, MyRouterStub, alertServiceStub, authenticationServiceStub, rateLimited } from '@/_helpers/test.helper';
 import { MatDialog } from '@angular/material/dialog';
 import { Router } from '@angular/router';
 import { MimicBackendMpLeaguesInterceptor } from '../_helpers/MimicBackendMpLeaguesInterceptor';
@@ -44,6 +44,15 @@ describe('NotificationComponent', () => {
     component.onSubscribe();
     expect(component).toBeTruthy();
   });
+
+  it('should clear loading when unsubscribing fails', fakeAsync(() => {
+    component.navigationService.league.set({id: 1, name: 'test league', status: true, player: {id: 1}});
+    spyOn(TestBed.inject(LeagueHttpService), 'unsubscribe').and.returnValue(rateLimited());
+    component.onUnsubscribe();
+    expect(component.loadingUnsubscribe()).toBeTrue();
+    tick();
+    expect(component.loadingUnsubscribe()).toBeFalse();
+  }));
 
   it('should create execute onUnsubscribe', () => {
     component.navigationService.league.set({id: 1, name: 'test league', status: true, player: {id: 1}});

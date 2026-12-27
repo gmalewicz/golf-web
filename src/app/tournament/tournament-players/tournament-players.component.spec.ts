@@ -1,9 +1,9 @@
 import { MimicBackendAppInterceptor } from '@/_helpers/MimicBackendAppInterceptor';
-import { MatDialogMock } from '@/_helpers/test.helper';
+import { MatDialogMock, rateLimited } from '@/_helpers/test.helper';
 import { HttpService } from '@/_services/http.service';
 import { CommonModule } from '@angular/common';
 import { HTTP_INTERCEPTORS, provideHttpClient, withInterceptorsFromDi, withXhr } from '@angular/common/http';
-import { ComponentFixture, TestBed, fakeAsync } from '@angular/core/testing';
+import { ComponentFixture, TestBed, fakeAsync, tick } from '@angular/core/testing';
 import { ReactiveFormsModule } from '@angular/forms';
 import { MatDialog } from '@angular/material/dialog';
 import { FontAwesomeModule } from '@fortawesome/angular-fontawesome';
@@ -106,6 +106,31 @@ describe('TournamentPlayersComponent', () => {
     component.updateWHS(0);
     expect(component.navigationService.tournamentPlayers()[0].whs).toBe(10.1);
   });
+
+  it('should clear the progress and restore the WHS when the update fails', () => {
+    dialog.setRetVal({nick: 'Player', female: true, whs: 10.1});
+    fixture.detectChanges();
+    component.navigationService.tournamentPlayers.set([getTournamentPlayer()]);
+    component.navigationService.tournamentResults.set([]);
+    const updateTournamentPlayer = spyOn(TestBed.inject(TournamentHttpService), 'updateTournamentPlayer').and.returnValue(rateLimited());
+    component.updateWHS(0);
+    expect(updateTournamentPlayer).toHaveBeenCalled();
+    expect(component.updWhsInProgress).toBeFalse();
+    expect(component.navigationService.tournamentPlayers()[0].whs).toBe(10);
+  });
+
+  it('should clear the progress and keep the player when the deletion fails', fakeAsync(() => {
+    dialog.setRetVal(true);
+    fixture.detectChanges();
+    component.navigationService.tournamentPlayers.set([getTournamentPlayer()]);
+    component.navigationService.tournamentResults.set([]);
+    spyOn(TestBed.inject(TournamentHttpService), 'deleteTournamentPlayer').and.returnValue(rateLimited());
+    component.deletePlayer(getTournamentPlayer(), 0);
+    expect(component.deletePlayerinProgress).toBeTrue();
+    tick();
+    expect(component.deletePlayerinProgress).toBeFalse();
+    expect(component.navigationService.tournamentPlayers()).toHaveSize(1);
+  }));
 
   it('should not update WHS because player has results', () => {
     dialog.setRetVal({nick: 'Player', female: true, whs: 10.1});

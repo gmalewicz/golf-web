@@ -1,6 +1,6 @@
 import { routing } from '@/app.routing';
 import { MimicBackendAppInterceptor } from '@/_helpers/MimicBackendAppInterceptor';
-import { authenticationServiceStub } from '@/_helpers/test.helper';
+import { authenticationServiceStub, rateLimited } from '@/_helpers/test.helper';
 import { AuthenticationService } from '@/_services';
 import { HttpService } from '@/_services/http.service';
 import { HTTP_INTERCEPTORS, provideHttpClient, withInterceptorsFromDi, withXhr } from '@angular/common/http';
@@ -49,6 +49,15 @@ describe('ResetPasswordComponent', () => {
     tick();
     expect(component.fReset.password.hasError).toBeTruthy();
   }));
+
+  it('should clear loading when the reset fails', () => {
+    const resetPassword = spyOn(TestBed.inject(HttpService), 'resetPassword').and.returnValue(rateLimited());
+    component.fReset.nick.setValue('test');
+    component.fReset.password.setValue('test12');
+    component.onSubmitResetPassword();
+    expect(resetPassword).toHaveBeenCalled();
+    expect(component.resetLoading).toBeFalse();
+  });
 
   it('should try to reset password', fakeAsync(() => {
 

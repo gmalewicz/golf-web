@@ -1,6 +1,6 @@
 import { routing } from '@/app.routing';
 import { MimicBackendAppInterceptor } from '@/_helpers/MimicBackendAppInterceptor';
-import { authenticationServiceStub } from '@/_helpers/test.helper';
+import { authenticationServiceStub, rateLimited } from '@/_helpers/test.helper';
 import { AuthenticationService } from '@/_services/authentication.service';
 import { HttpService } from '@/_services/http.service';
 import { HTTP_INTERCEPTORS, provideHttpClient, withInterceptorsFromDi, withXhr } from '@angular/common/http';
@@ -49,6 +49,16 @@ describe('UpdPlayerRndComponent', () => {
     tick();
     expect(component.fupdPlrRnd.oldPlrId.hasError('pattern')).toBeTrue();
   }));
+
+  it('should clear loading when the swap fails', () => {
+    const updatePlayerRnd = spyOn(TestBed.inject(HttpService), 'updatePlayerRnd').and.returnValue(rateLimited());
+    component.fupdPlrRnd.oldPlrId.setValue('1');
+    component.fupdPlrRnd.newPlrId.setValue('1');
+    component.fupdPlrRnd.roundId.setValue('1');
+    component.onSubmitUpdPlrRnd();
+    expect(updatePlayerRnd).toHaveBeenCalled();
+    expect(component.updPlrRndLoading).toBeFalse();
+  });
 
   it('should try to swap player round', fakeAsync(() => {
 

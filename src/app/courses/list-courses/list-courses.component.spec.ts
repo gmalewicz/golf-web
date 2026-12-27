@@ -1,6 +1,6 @@
 import { routing } from '@/app.routing';
 import { MimicBackendAppInterceptor } from '@/_helpers/MimicBackendAppInterceptor';
-import { authenticationServiceStub } from '@/_helpers/test.helper';
+import { authenticationServiceStub, rateLimited } from '@/_helpers/test.helper';
 import { Course } from '@/_models/course';
 import { Courses } from '@/_models/courses';
 import { AuthenticationService } from '@/_services/authentication.service';
@@ -72,6 +72,35 @@ describe('ListCoursesComponent', () => {
 
     expect(emitted?.favourites).toHaveSize(2);
   }));
+
+  [{tab: 0, load: 'getFavouriteCourses'}, {tab: 2, load: 'getCourses'}].forEach(({tab, load}) => {
+    it(`should clear the progress when ${load} fails`, () => {
+      const loadCourses = spyOn(TestBed.inject(HttpService), load as 'getCourses').and.returnValue(rateLimited());
+      fixture = TestBed.createComponent(ListCoursesComponent);
+      fixture.componentRef.setInput('data', {parent: 'courses'});
+      fixture.componentRef.setInput('courses', {});
+      fixture.componentRef.setInput('selectedTab', tab);
+      fixture.detectChanges();
+
+      expect(loadCourses).toHaveBeenCalled();
+      expect(fixture.componentInstance.dispProgress()).toBeFalse();
+    });
+  });
+
+  [{tab: 0, change: 'deleteFromFavourites'}, {tab: 1, change: 'addToFavouriteCourses'}].forEach(({tab, change}) => {
+    it(`should clear loading when ${change} fails`, () => {
+      const changeFavourites = spyOn(TestBed.inject(HttpService), change as 'addToFavouriteCourses').and.returnValue(rateLimited());
+      fixture = TestBed.createComponent(ListCoursesComponent);
+      fixture.componentRef.setInput('data', {parent: 'courses'});
+      fixture.componentRef.setInput('courses', {favourites: [course]});
+      fixture.componentRef.setInput('selectedTab', tab);
+      fixture.detectChanges();
+
+      fixture.componentInstance.onClickFavourite(tab === 0 ? course : {...course, id: 2});
+      expect(changeFavourites).toHaveBeenCalled();
+      expect(fixture.componentInstance.loadingFav()).toBeFalse();
+    });
+  });
 
   it('should search for all courses', fakeAsync(() => {
 

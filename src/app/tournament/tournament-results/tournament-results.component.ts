@@ -213,7 +213,7 @@ export class TournamentResultsComponent implements OnInit {
             this.alertService.success($localize`:@@tourRunds-CloseMsg:Tournament successfully closed`, false);
             this.loadingClose = false;
           })
-        ).subscribe();
+        ).subscribe({ error: () => (this.loadingClose = false) });
       }
     });
   }
@@ -233,7 +233,7 @@ export class TournamentResultsComponent implements OnInit {
             this.alertService.success($localize`:@@tourRunds-DeleteMsg:Tournament successfully deleted`, true);
             this.router.navigate(['/tournaments']).catch(error => console.log(error));
           })
-        ).subscribe();
+        ).subscribe({ error: () => (this.loadingDelete = false) });
       }
     });
   }

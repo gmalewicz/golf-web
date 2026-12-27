@@ -71,7 +71,7 @@ export abstract class CycleDetailsBase  {
             this.alertService.success($localize`:@@cycleDetails-CloseMsg:Cycle successfully closed`, false);
             this.init();
           })
-        ).subscribe();
+        ).subscribe({ error: () => (this.loadingClose = false) });
       }
     });
   }
@@ -91,7 +91,7 @@ export abstract class CycleDetailsBase  {
             this.alertService.success($localize`:@@cycleDetails-CloseDelTourMsg:The last tournament successfully deleted`, true);
             this.router.navigate(['/cycles']).catch(error => console.log(error));
           })
-        ).subscribe();
+        ).subscribe({ error: () => (this.loadingDeleteTour = false) });
       }
     });
 
@@ -112,7 +112,7 @@ export abstract class CycleDetailsBase  {
             this.alertService.success($localize`:@@cycleDetails-DelCycleMsg:Cycle successfully deleted`, true);
             this.router.navigate(['/cycles']).catch(error => console.log(error));
           })
-        ).subscribe();
+        ).subscribe({ error: () => (this.loadingDeleteCycle = false) });
       }
     });
   }

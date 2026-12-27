@@ -158,7 +158,7 @@ export class AddRoundComponent implements OnInit {
         }),
         takeUntilDestroyed(this.destroyRef)
       )
-      .subscribe();
+      .subscribe({ error: () => (this.searchInProgress = false) });
     }
   }
 
@@ -298,7 +298,7 @@ export class AddRoundComponent implements OnInit {
         this.submitted = false;
       }),
       takeUntilDestroyed(this.destroyRef)
-    ).subscribe();
+    ).subscribe({ error: () => (this.submitted = false) });
   }
 }
 

@@ -2,7 +2,7 @@ import { CycleStatus } from './../_models/cycle';
 import { CycleTournamentComponent } from './../cycle-tournament/cycle-tournament.component';
 import { CycleResultsComponent } from './../cycle-results/cycle-results.component';
 import { routing } from '@/app.routing';
-import { alertServiceStub, authenticationServiceAdminStub, MyRouterStub } from '@/_helpers/test.helper';
+import { alertServiceStub, authenticationServiceAdminStub, MyRouterStub, rateLimited } from '@/_helpers/test.helper';
 import { AuthenticationService } from '@/_services/authentication.service';
 import { HttpService } from '@/_services/http.service';
 import { HTTP_INTERCEPTORS, provideHttpClient, withInterceptorsFromDi, withXhr } from '@angular/common/http';
@@ -134,6 +134,28 @@ describe('CycleDetailsComponent', () => {
    // tick();
     expect(component.cycle.status).toBe(CycleStatus.STATUS_CLOSE);
   }));
+
+  it('should clear loading when closing or deleting fails', () => {
+    fixture = TestBed.createComponent(CycleDetailsComponent);
+    history.pushState({
+      data: { cycle: { id: 1, name: 'Test cycle 1', status: false, rule: 0, player: { id: 1, nick: 'golfer', sex: false, whs: 38.4 } } }
+    }, '');
+    component = fixture.componentInstance;
+    fixture.detectChanges();
+    const cycleHttpService = fixture.debugElement.injector.get(CycleHttpService);
+    const closeCycle = spyOn(cycleHttpService, 'closeCycle').and.returnValue(rateLimited());
+    const deleteLastTournament = spyOn(cycleHttpService, 'deleteLastTournament').and.returnValue(rateLimited());
+    const deleteCycle = spyOn(cycleHttpService, 'deleteCycle').and.returnValue(rateLimited());
+
+    component.closeCycle();
+    component.deleteLast();
+    component.deleteCycle();
+
+    expect(closeCycle).toHaveBeenCalled();
+    expect(deleteLastTournament).toHaveBeenCalled();
+    expect(deleteCycle).toHaveBeenCalled();
+    expect([component.loadingClose, component.loadingDeleteTour, component.loadingDeleteCycle]).toEqual([false, false, false]);
+  });
 
   it('should delete last tournament',  fakeAsync(() => {
     fixture = TestBed.createComponent(CycleDetailsComponent);

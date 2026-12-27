@@ -1,6 +1,6 @@
 import { routing } from '@/app.routing';
 import { MimicBackendAppInterceptor } from '@/_helpers/MimicBackendAppInterceptor';
-import { authenticationServiceStub, MatDialogMock } from '@/_helpers/test.helper';
+import { authenticationServiceStub, MatDialogMock, rateLimited } from '@/_helpers/test.helper';
 import { AuthenticationService } from '@/_services/authentication.service';
 import { HttpService } from '@/_services/http.service';
 import { HTTP_INTERCEPTORS, provideHttpClient, withInterceptorsFromDi, withXhr } from '@angular/common/http';
@@ -58,6 +58,16 @@ describe('PlayersComponent', () => {
     component.onClickDelete(1);
     expect(component.playerRound).toHaveSize(0);
   }));
+
+  it('should clear loading and keep the player when the deletion fails', () => {
+    component = fixture.componentInstance;
+    component.playerRound = [{id: 1, nick: 'test', sex: false, whs: 1.0, role: 1, roundCnt: 1, type: 0}];
+    const deletePlayer = spyOn(TestBed.inject(HttpService), 'deletePlayer').and.returnValue(rateLimited());
+    component.onClickDelete(1);
+    expect(deletePlayer).toHaveBeenCalled();
+    expect(component.loading).toBeFalse();
+    expect(component.playerRound).toHaveSize(1);
+  });
 
   it('should click update', fakeAsync(() => {
     component = fixture.componentInstance;

@@ -10,7 +10,7 @@ import { OnlineNavComponent } from '../online-nav/online-nav.component';
 import { CommonScorecardComponent } from '../common-scorecard/common-scorecard.component';
 import { FontAwesomeModule } from '@fortawesome/angular-fontawesome';
 import { AuthenticationService } from '@/_services';
-import { MatDialogMock, RxStompServiceStub, authenticationServiceStub, getTestCourse } from '@/_helpers/test.helper';
+import { MatDialogMock, RxStompServiceStub, authenticationServiceStub, getTestCourse, rateLimited } from '@/_helpers/test.helper';
 import { MimicBackendAppInterceptor } from '@/_helpers/MimicBackendAppInterceptor';
 import { MimicBackendScoreInterceptor } from '../_helpers/MimicBackendScoreInterceptor';
 import { getOnlineRoundFirstPlayer } from '../_helpers/test.helper';
@@ -121,6 +121,26 @@ describe('OnlineStrokeplayComponent', () => {
     component.onDelete();
     expect(component.loadingDelSgn()).toBe(false);
   }));
+
+  it('should clear loading when finishing or deleting the round fails', () => {
+    navigationService.setCourseSgn(signal(getTestCourse()));
+    const onlineRound = getOnlineRoundFirstPlayer();
+    navigationService.setOnlineRoundsSgn(signal([onlineRound]));
+    fixture = TestBed.createComponent(OnlineStrokeplayComponent);
+    component = fixture.componentInstance;
+    component.onlineRoundsSgn = signal([onlineRound]);
+    const scorecardHttpService = TestBed.inject(ScorecardHttpService);
+    const finalize = spyOn(scorecardHttpService, 'finalize').and.returnValue(rateLimited());
+    const deleteOnlineRound = spyOn(scorecardHttpService, 'deleteOnlineRound').and.returnValue(rateLimited());
+
+    component.onFinal();
+    component.onDelete();
+
+    expect(finalize).toHaveBeenCalled();
+    expect(deleteOnlineRound).toHaveBeenCalled();
+    expect(component.loadingFinSgn()).toBeFalse();
+    expect(component.loadingDelSgn()).toBeFalse();
+  });
 
   it('should call refresh', fakeAsync(() => {
     navigationService.setCourseSgn(signal(getTestCourse()));
