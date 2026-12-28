@@ -48,7 +48,7 @@
     "@angular-devkit/architect": "^0.2203.0",
     "@angular-eslint/builder": "^22.6.0",
     "@angular-eslint/eslint-plugin": "^22.6.0",
-    "@angular-eslint/eslint-plugin-template": "^22.6.0",
+    "@angular-eslint/eslint-plugin-template": "^22.9.0",
     "@angular-eslint/schematics": "^22.6.0",
     "@angular-eslint/template-parser": "^22.6.0",
     "@angular/build": "^22.3.2",
